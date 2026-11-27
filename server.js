@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import feedbackHandler from './api/feedback.js';
+import { createChefChoiceHandler } from './api/chef-choice.js';
+import { defaultDishId, findChefDish } from './dist/chef-dishes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,6 +49,17 @@ loadEnv();
 
 const PORT = Number(process.env.PORT) || 8080;
 const DIST_DIR = path.join(__dirname, 'dist');
+const localChefPreview = process.env.CHEF_LOCAL_PREVIEW === '1'
+  ? {
+      origin: `http://localhost:${PORT}`,
+      current: { dishId: defaultDishId, revision: '0' }
+    }
+  : undefined;
+if (localChefPreview) {
+  const { dishId } = JSON.parse(fs.readFileSync(path.join(DIST_DIR, 'chef-choice.json'), 'utf8'));
+  if (findChefDish(dishId)) localChefPreview.current.dishId = dishId;
+}
+const chefChoiceHandler = createChefChoiceHandler(localChefPreview);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -60,7 +73,8 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.woff': 'font/woff',
-  '.woff2': 'font/woff2'
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf'
 };
 
 /**
@@ -106,6 +120,20 @@ async function parseJsonBody(req) {
 }
 
 const server = http.createServer(async (req, res) => {
+  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const pathname = parsedUrl.pathname;
+  if (pathname === '/api/chef-choice') {
+    await chefChoiceHandler(req, res);
+    return;
+  }
+  if (localChefPreview && pathname === '/chef-choice.json') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store'
+    });
+    res.end(JSON.stringify({ dishId: localChefPreview.current.dishId }));
+    return;
+  }
   // تفعيل CORS للتطوير
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -116,9 +144,6 @@ const server = http.createServer(async (req, res) => {
     res.end();
     return;
   }
-
-  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const pathname = parsedUrl.pathname;
 
   // مسار الـ API: /api/feedback
   if (pathname === '/api/feedback') {
@@ -171,7 +196,7 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, localChefPreview ? '127.0.0.1' : '0.0.0.0', () => {
   console.log(`\n🚀 السيرفر المحلي يعمل بنجاح!`);
   console.log(`🔗 رابط الموقع: http://localhost:${PORT}/`);
   console.log(`📡 نقطة الـ API: http://localhost:${PORT}/api/feedback`);

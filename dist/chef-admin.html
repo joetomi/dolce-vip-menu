@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com">
+  <title>إدارة اختيار الشيف | Dolce Sky</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/link-menu.css?v=31">
+  <link rel="stylesheet" href="/chef-admin.css">
+  <script type="module" src="/chef-admin.js"></script>
+</head>
+<body>
+  <main class="chef-admin">
+    <header class="admin-heading">
+      <div>
+        <div class="admin-brand" lang="en" dir="ltr">DOLCE SKY</div>
+        <h1>إدارة اختيار الشيف</h1>
+      </div>
+      <a class="admin-link" href="/#mains" target="_blank" rel="noopener">فتح المنيو ↗</a>
+    </header>
+    <div class="admin-layout">
+      <section class="admin-controls" aria-label="إعدادات اختيار الشيف">
+        <p id="admin-loading" role="status">جارٍ تحميل اللوحة…</p>
+        <form id="admin-login" hidden>
+          <label for="admin-key">مفتاح دخول الإدارة</label>
+          <input id="admin-key" type="password" autocomplete="current-password" required>
+          <button class="admin-button" type="submit">دخول</button>
+        </form>
+        <form id="chef-form" hidden>
+          <p id="preview-notice" class="admin-preview-notice" hidden>معاينة محلية. الحفظ يغيّر هذه النسخة فقط.</p>
+          <p class="admin-current">الطبق المحفوظ <strong id="saved-dish"></strong></p>
+          <label for="chef-dish">اختيار الطبق الرئيسي</label>
+          <select id="chef-dish" required></select>
+          <button class="admin-button" id="save-chef-dish" type="submit" disabled>حفظ الاختيار</button>
+          <button class="admin-text-button" id="admin-logout" type="button">تسجيل الخروج</button>
+        </form>
+        <p id="chef-status" class="admin-status" role="status"></p>
+        <a id="chef-commit" class="admin-link" target="_blank" rel="noopener" hidden>عرض التعديل على GitHub ↗</a>
+      </section>
+      <section class="admin-preview" id="admin-preview" aria-labelledby="preview-title" hidden>
+        <h2 id="preview-title">معاينة في المنيو</h2>
+        <div id="chef-preview-card" class="menu-panel"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
