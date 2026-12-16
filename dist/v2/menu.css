@@ -86,6 +86,7 @@ body { font-family: var(--text); }
 .plates--additions .plate__photo::before { display: none; }
 .plates--additions h4 { font-size: 19px; }
 .plates--additions .plate__photo img { width: 88%; height: 100%; }
+.plates--additions .plate__photo img[src*="add_nutella"] { width: 100%; }
 
 /* ---- المشروبات ---- */
 .groups--list { columns: 2; column-gap: 56px; }
