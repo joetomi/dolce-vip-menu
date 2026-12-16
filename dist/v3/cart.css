@@ -18,6 +18,13 @@
 .is-picked .add b { display: block; transform: translateY(1px); }
 .list__line .add { order: 3; margin: -10px -8px -10px -4px; margin-inline: -4px -8px; align-self: center; }
 
+/* ---- الإضافات: علامة + تظهر بعد اختيار حلو ---- */
+#g-additions .plate { cursor: default; }
+#g-additions .plate:active img { transform: none; }
+#g-additions .add { width: 0; opacity: 0; visibility: hidden; transform: scale(.3); transition: width .35s cubic-bezier(.22, 1, .36, 1), opacity .25s, transform .45s cubic-bezier(.2, 1.5, .4, 1), visibility 0s .35s; }
+#g-additions.is-ready .plate { cursor: pointer; }
+#g-additions.is-ready .add { width: 44px; opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+
 /* ---- زر السلة ---- */
 .basket {
   position: fixed; z-index: 30; left: calc(20px + env(safe-area-inset-left)); bottom: calc(26px + env(safe-area-inset-bottom));
@@ -76,6 +83,31 @@
 .step svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .step output { min-width: 20px; text-align: center; font: 700 21px/1 var(--book); transform: translateY(1px); }
 .cart button:focus-visible { outline: 2px solid #705b3e; outline-offset: -3px; }
+.extras { grid-column: 1 / -1; display: grid; gap: 7px; margin-top: 10px; }
+.extra { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-inline-start: 12px; border-inline-start: 2px solid #c3bf9d; }
+.extra p { margin: 0; font: 400 18px/1.4 var(--book); color: #45452f; }
+.extra bdi { margin-inline-start: 5px; font-weight: 700; color: #2c1b0d; }
+.extra small { font-size: 13px; color: var(--soft); }
+.step--small button { width: 38px; height: 36px; }
+.step--small output { font-size: 19px; }
+.step button:disabled { opacity: .28; cursor: default; }
+.offer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.offer span { margin-inline-end: 2px; font-size: 13px; color: var(--soft); }
+.offer button { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 9px 0 12px; border: 1px dashed #b9ae8a; border-radius: 19px; background: none; color: var(--ink); font: 500 13.5px/1 var(--text); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.offer button:active { background: var(--sage); }
+.offer svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.offer bdi { font: 700 17px/1 var(--book); transform: translateY(1px); }
+.choose .cart__head { touch-action: auto; padding-top: 22px; }
+.choose .cart__head h2 { font-size: 25px; }
+.choose .cart__close { top: 16px; }
+.choose__list { margin: 0; padding: 0 0 calc(10px + env(safe-area-inset-bottom)); list-style: none; }
+.choose__list li + li { border-top: 1px solid #e3dfc8; }
+.choose__list button { display: flex; align-items: center; gap: 13px; width: 100%; padding: 10px 0; border: 0; background: none; color: #2c1b0d; text-align: start; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.choose__list b { flex: 1; font: 700 20px/1.35 var(--book); }
+.choose__list i { display: grid; place-items: center; min-width: 34px; height: 34px; border: 1.5px solid #a58d6a; border-radius: 17px; background: #fffdf8; color: var(--ink); font: 500 13px/1 var(--text); }
+.choose__list i svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.choose__list button:disabled { cursor: default; }
+.choose__list button:disabled i { padding-inline: 11px; border-color: transparent; background: var(--sage); color: #5c5e40; }
 .cart__empty { margin: 34px auto 40px; max-width: 30ch; text-align: center; font-size: 15.5px; line-height: 1.8; color: var(--soft); }
 .cart__foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid #d6cfb4; background: var(--card); }
 .cart__total { order: -1; margin: 0; font: 400 19px/1.2 var(--book); color: var(--soft); }

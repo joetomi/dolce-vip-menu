@@ -6,11 +6,16 @@
   const cart = $('.cart'), sheet = $('.cart__sheet'), list = $('.cart__list'), total = $('.cart__total bdi'), clear = $('.cart__clear'), clearText = $('.cart__clear span'), status = $('#cart-status');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const items = new Map([...document.querySelectorAll('[data-item]')].map(el => [el.dataset.item, el]));
+  // الإضافة لا تُطلب وحدها: تُحفظ مع الحلو بالشكل  cake_opera+add_nutella
+  const extras = [...document.querySelectorAll('#g-additions [data-item]')].map(el => el.dataset.item);
+  const sweet = id => items.has(id) && !extras.includes(id) && Boolean(items.get(id).closest('#dessert'));
+  const valid = key => { const [id, extra] = key.split('+'); return extra ? sweet(id) && extras.includes(extra) : items.has(id) && !extras.includes(id); };
+  const priceOf = key => Number(items.get(key.split('+').pop()).dataset.price);
   let picks = new Map(), peek, sure;
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved && Date.now() - saved.at < KEEP) picks = new Map(saved.picks.filter(([id, n]) => items.has(id) && n > 0 && n <= MAX));
+    if (saved && Date.now() - saved.at < KEEP) picks = new Map(saved.picks.filter(([key, n], _, all) => valid(key) && n > 0 && n <= MAX && (!key.includes('+') || all.some(([id, q]) => id === key.split('+')[0] && q >= n))));
   } catch { /* التخزين غير متاح: السلة تعمل حتى إغلاق الصفحة */ }
 
   // المشروبات نص فقط: بلا صور في السلة
@@ -20,7 +25,7 @@
   function sync() {
     try { localStorage.setItem(STORE, JSON.stringify({ at: Date.now(), picks: [...picks] })); } catch { /* كما سبق */ }
     for (const [id, el] of items) {
-      const n = picks.get(id) || 0;
+      const n = extras.includes(id) ? [...picks].reduce((sum, [key, q]) => sum + (key.endsWith(`+${id}`) ? q : 0), 0) : picks.get(id) || 0;
       el.classList.toggle('is-picked', n > 0);
       el.querySelector('.add b').textContent = n || '';
     }
@@ -29,11 +34,16 @@
     basket.classList.toggle('has-items', n > 0);
     basket.setAttribute('aria-label', n ? `سلة دولتشي سكاي، العدد ${n}` : 'سلة دولتشي سكاي');
     cart.classList.toggle('is-empty', !n);
-    total.textContent = [...picks].reduce((sum, [id, q]) => sum + q * items.get(id).dataset.price, 0);
+    total.textContent = [...picks].reduce((sum, [key, q]) => sum + q * priceOf(key), 0);
+    $('#g-additions').classList.toggle('is-ready', [...picks.keys()].some(sweet));
   }
 
   function set(id, n) {
     if (n > 0) picks.set(id, Math.min(n, MAX)); else picks.delete(id);
+    if (!id.includes('+')) for (const extra of extras) { // الإضافات لا تزيد على عدد الحلو
+      const key = `${id}+${extra}`;
+      if (picks.has(key)) { if (n > 0) picks.set(key, Math.min(picks.get(key), n)); else picks.delete(key); }
+    }
     sync();
   }
 
@@ -79,9 +89,14 @@
   }
 
   function add(id, from) {
+    if (extras.includes(id)) return choose(id);
     if ((picks.get(id) || 0) >= MAX) return;
     set(id, (picks.get(id) || 0) + 1);
-    status.textContent = `أضيف ${items.get(id).dataset.name} إلى السلة`;
+    celebrate(id, from, `أضيف ${items.get(id).dataset.name} إلى السلة`);
+  }
+
+  function celebrate(id, from, message) {
+    status.textContent = message;
     clearTimeout(peek);
     peek = setTimeout(() => { peek = 0; place(); }, 2600);
     place();
@@ -108,14 +123,32 @@
     li.querySelector('output').textContent = picks.get(id);
     li.querySelector('[data-step="1"]').setAttribute('aria-label', `زيادة ${name}`);
     li.querySelector('[data-step="-1"]').setAttribute('aria-label', `إنقاص ${name}`);
+    if (sweet(id)) { const box = document.createElement('div'); box.className = 'extras'; li.append(box); fillExtras(box, id); }
     return li;
+  }
+
+  const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>', minus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>';
+  function fillExtras(box, id) {
+    const chosen = extras.filter(x => picks.has(`${id}+${x}`)), rest = extras.filter(x => !picks.has(`${id}+${x}`));
+    box.replaceChildren(...chosen.map(x => {
+      const { name, price } = items.get(x).dataset, n = picks.get(`${id}+${x}`), line = document.createElement('div');
+      line.className = 'extra';
+      line.innerHTML = `<p><span></span> <bdi>${price}</bdi> <small>د.ل</small></p><div class="step step--small"><button type="button" data-extra="${x}" data-by="1" aria-label="زيادة ${name}">${plus}</button><output>${n}</output><button type="button" data-extra="${x}" data-by="-1" aria-label="إنقاص ${name}">${minus}</button></div>`;
+      line.querySelector('span').textContent = `مع ${name}`;
+      line.querySelector('[data-by="1"]').disabled = n >= picks.get(id);
+      return line;
+    }));
+    if (!rest.length) return;
+    const offer = document.createElement('div'); offer.className = 'offer';
+    offer.innerHTML = '<span>أضف عليها</span>' + rest.map(x => `<button type="button" data-extra="${x}" data-by="1">${plus}${items.get(x).dataset.name} <bdi>${items.get(x).dataset.price}</bdi></button>`).join('');
+    box.append(offer);
   }
 
   // كل قسم بكلمة قصيرة وخط فاصل، ولا يظهر إلا إذا فيه طلب
   const parts = [...bar.querySelectorAll('[data-section]')].map(tab => [tab.dataset.section, tab.textContent]);
   function build() {
     list.replaceChildren(...parts.flatMap(([section, label]) => {
-      const ids = [...picks.keys()].filter(id => items.get(id).closest('.sheet').id === section);
+      const ids = [...picks.keys()].filter(id => !id.includes('+') && items.get(id).closest('.sheet').id === section);
       if (!ids.length) return [];
       const part = document.createElement('section'), title = document.createElement('h3'), ul = document.createElement('ul');
       part.className = 'cart__part'; title.className = 'cart__title'; title.textContent = label;
@@ -131,7 +164,7 @@
     cart.style.removeProperty('--drag');
     cart.showModal();
     cart.focus({ preventScroll: true });
-    cart.scrollTop = 0; $('.cart__body').scrollTop = 0;
+    cart.scrollTop = 0; list.parentElement.scrollTop = 0;
     void sheet.offsetHeight; // يبدأ الانزلاق من تحت الشاشة دائمًا
     cart.classList.add('is-in');
   }
@@ -156,12 +189,19 @@
   cart.addEventListener('click', event => { if (event.target === cart || event.target.className === 'cart__shade') close(); });
 
   list.addEventListener('click', event => {
+    const pick = event.target.closest('[data-extra]');
+    if (pick) {
+      const li = pick.closest('.cart__row'), key = `${li.dataset.id}+${pick.dataset.extra}`;
+      set(key, Math.min((picks.get(key) || 0) + Number(pick.dataset.by), picks.get(li.dataset.id)));
+      fillExtras(li.querySelector('.extras'), li.dataset.id);
+      return;
+    }
     const button = event.target.closest('[data-step]');
     if (!button) return;
     const li = button.closest('.cart__row'), id = li.dataset.id;
     if (!picks.has(id)) return;
     set(id, picks.get(id) + Number(button.dataset.step));
-    if (picks.has(id)) { li.querySelector('output').textContent = picks.get(id); return; }
+    if (picks.has(id)) { li.querySelector('output').textContent = picks.get(id); const box = li.querySelector('.extras'); if (box) fillExtras(box, id); return; }
     const h = li.offsetHeight, done = () => { const part = li.closest('.cart__part'); li.remove(); if (part && !part.querySelector('.cart__row')) part.remove(); };
     cart.focus({ preventScroll: true });
     if (still.matches) done();
@@ -172,6 +212,41 @@
     if (!sure) { clear.classList.add('is-sure'); clearText.textContent = 'تأكيد الإفراغ'; sure = setTimeout(unsure, 3500); return; }
     unsure(); picks.clear(); sync(); list.replaceChildren();
   });
+
+  /* ---- اختيار الحلو الذي توضع عليه الإضافة ---- */
+  const chooser = $('.choose'), options = $('.choose__list');
+  function choose(extra) {
+    const sweets = [...picks.keys()].filter(sweet);
+    if (!sweets.length || chooser.open) return;
+    const name = items.get(extra).dataset.name;
+    $('#choose-title').textContent = `${name} على أي حلو؟`;
+    options.replaceChildren(...sweets.map(id => {
+      const li = document.createElement('li'), button = document.createElement('button'), n = picks.get(`${id}+${extra}`) || 0;
+      button.type = 'button'; button.disabled = n >= picks.get(id);
+      button.innerHTML = `<span class="cart__thumb"><img alt=""></span><b></b><i>${button.disabled ? 'مضافة' : plus}</i>`;
+      button.querySelector('img').src = photo(id).currentSrc || photo(id).src;
+      button.querySelector('b').textContent = items.get(id).dataset.name;
+      button.addEventListener('click', () => {
+        if (!chooser.classList.contains('is-in')) return;
+        set(`${id}+${extra}`, n + 1);
+        shut();
+        setTimeout(() => celebrate(extra, null, `أضيف ${name} على ${items.get(id).dataset.name}`), still.matches ? 0 : 260);
+      });
+      li.append(button); return li;
+    }));
+    chooser.showModal(); chooser.focus({ preventScroll: true }); chooser.scrollTop = 0;
+    void chooser.querySelector('.cart__sheet').offsetHeight;
+    chooser.classList.add('is-in');
+  }
+  function shut() {
+    if (!chooser.classList.contains('is-in')) return;
+    chooser.classList.remove('is-in');
+    setTimeout(() => chooser.close(), still.matches ? 0 : 310);
+  }
+  chooser.addEventListener('cancel', event => { event.preventDefault(); shut(); });
+  chooser.addEventListener('click', event => { if (event.target === chooser || event.target.className === 'cart__shade' || event.target.closest('.cart__close')) shut(); });
+  chooser.addEventListener('touchmove', hold, { passive: false });
+  chooser.addEventListener('wheel', hold, { passive: false });
 
   /* سحب النافذة لأسفل لإغلاقها */
   const head = $('.cart__head');
