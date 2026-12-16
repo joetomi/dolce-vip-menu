@@ -1,0 +1,148 @@
+@font-face { font-family: Amiri; src: url('/v2/Amiri-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Amiri; src: url('/v2/Amiri-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  --paper: #fcfbf3;
+  --sage: #e7e6d1;
+  --rule: #d6d3bd;
+  --soft: #6d5b45;
+  --bar: 105px;
+  --text: 'Dolce IBM Plex', Tahoma, Arial, sans-serif;
+  --book: Amiri, 'Times New Roman', serif;
+}
+html { scroll-padding-top: calc(var(--bar) + 12px); }
+body { font-family: var(--text); }
+
+/* ---- الشريط العلوي ---- */
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  padding-top: env(safe-area-inset-top);
+  background: var(--card);
+  border-bottom: 1px solid #c9bba9;
+}
+.bar__tabs { position: relative; display: flex; width: min(680px, 100%); margin: auto; }
+.bar a { color: var(--ink); text-decoration: none; white-space: nowrap; }
+.bar__tabs a { flex: 1; display: grid; place-items: center; height: 56px; font: 700 21px/1 var(--book); color: var(--soft); transition: color .2s; }
+.bar__tabs a[aria-current] { color: #2c1b0d; }
+.bar__line { position: absolute; bottom: 0; left: 0; height: 3px; width: var(--w, 0); transform: translateX(var(--x, 0)); background: var(--ink); transition: transform .35s cubic-bezier(.22, 1, .36, 1), width .35s cubic-bezier(.22, 1, .36, 1); }
+.bar__chips { display: flex; gap: 4px; height: 48px; align-items: center; overflow-x: auto; scrollbar-width: none; padding-inline: 12px; background: var(--cream); }
+.bar__chips::-webkit-scrollbar { display: none; }
+.bar__chips::before, .bar__chips::after { content: ''; margin: auto; }
+.bar__chips a { flex: none; display: grid; place-items: center; height: 36px; padding-inline: 15px; border-radius: 18px; font-size: 14px; transition: background-color .2s, color .2s; }
+.bar__chips a[aria-current] { background: var(--ink); color: var(--card); }
+.bar a:focus-visible { outline: 2px solid #705b3e; outline-offset: -4px; }
+
+/* ---- الصفحة والشعار ---- */
+.page { width: min(1120px, 100% - 48px); margin: 0 auto 48px; padding: 44px 28px 40px; background: var(--cream); border-radius: 0 0 34px 34px; box-shadow: 0 13px 34px #5f493226; }
+.avatar { width: 172px; height: 172px; margin: 0 auto 20px; box-shadow: 0 0 0 7px var(--cream), 0 0 0 8px #a58d6a; }
+.intro h1 { font: 400 34px/1.2 var(--book); letter-spacing: .14em; margin: 0 0 4px; padding-left: .14em; }
+.socials { margin-bottom: 36px; }
+
+/* ---- صفحات المنيو ---- */
+.sheet { position: relative; overflow: hidden; margin-top: 28px; padding: 44px 36px 52px; border-radius: 26px; background: var(--paper); color: #2c1b0d; box-shadow: var(--card-shadow); }
+.sheet__head { text-align: center; }
+.wordmark { display: block; height: 138px; width: auto; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.wordmark--mains { height: 124px; margin-bottom: -14px; }
+.wordmark--breakfast { height: 118px; }
+.sheet__head h2 { margin: 2px 0 0; font: 400 25px/1.4 var(--book); color: var(--soft); }
+.group { margin-top: 46px; }
+.group h3 { display: flex; align-items: center; gap: 22px; margin: 0 0 26px; font: 400 31px/1.4 var(--book); color: #6b6f4e; }
+.group h3::before, .group h3::after { content: ''; flex: 1; height: 1px; background: #c9c5a6; }
+
+.plates { --gap: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: 40px var(--gap); margin: 0; padding: 0; list-style: none; }
+.plate { width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) - .1px); text-align: center; }
+.plate__photo { position: relative; isolation: isolate; display: grid; grid-template: 100% / 100%; place-items: center; height: 168px; margin-bottom: 12px; }
+/* شكل المنيو المطبوع: بيضاوي خلف الصحن، وشريط يمتد من حافة الورقة */
+.plate__photo::before { content: ''; position: absolute; z-index: -1; height: 112px; top: 34px; left: 5%; right: 5%; border-radius: 60px; background: var(--sage); }
+.plate__photo img { display: block; width: 92%; height: 100%; object-fit: contain; filter: drop-shadow(0 9px 7px #3d352433); transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+@media (hover: hover) { .plate:hover img { transform: translateY(-5px) rotate(-2deg); } }
+.plate h4 { margin: 0; font: 700 21px/1.4 var(--book); }
+.plate__desc { margin: 3px auto 0; max-width: 34ch; font-size: 13.5px; line-height: 1.65; color: var(--soft); }
+.price { margin: 5px 0 0; white-space: nowrap; font: 400 15px/1.2 var(--book); color: var(--soft); }
+.price bdi { font: 700 25px/1 var(--book); color: #2c1b0d; }
+@media (min-width: 821px) {
+  .d-right .plate__photo::before { right: -60px; border-radius: 60px 0 0 60px; }
+  .d-left .plate__photo::before { left: -60px; border-radius: 0 60px 60px 0; }
+  .plates[style*="cols:3"] .plate__photo, .plates[style*="cols:4"] .plate__photo { height: 200px; }
+  .plates[style*="cols:3"] .plate__photo::before, .plates[style*="cols:4"] .plate__photo::before { height: 130px; top: 42px; }
+}
+
+/* إفطار سكاي: الطبق المميز */
+.group--sky h3 { display: none; }
+.group--sky { margin-top: 26px; }
+.plates--sky .plate { width: min(620px, 100%); }
+.plates--sky .plate__photo { height: auto; grid-template: auto / 100%; }
+.plates--sky .plate__photo::before { inset: 22% -300px 22%; height: auto; border-radius: 0; }
+.plates--sky .plate__photo img { width: min(560px, 100%); height: auto; }
+.plates--sky h4 { font-size: 38px; }
+.plates--sky .plate__desc { font-size: 16px; max-width: 46ch; }
+.plates--sky .price bdi { font-size: 36px; }
+.plates--sky .price { font-size: 20px; }
+
+/* الإضافات */
+.plates--additions { gap: 12px; }
+.plates--additions .plate { width: 130px; }
+.plates--additions .plate__photo { height: 76px !important; margin-bottom: 6px; }
+.plates--additions .plate__photo::before { display: none; }
+.plates--additions h4 { font-size: 19px; }
+.plates--additions .plate__photo img { filter: none; }
+
+/* ---- المشروبات ---- */
+.groups--list { columns: 2; column-gap: 56px; }
+.groups--list .group { break-inside: avoid; margin-top: 0; padding-top: 44px; }
+.groups--list .group--hot { column-span: all; }
+.group--hot .list { columns: 2; column-gap: 56px; }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { break-inside: avoid; padding-bottom: 17px; }
+.list__line { display: flex; align-items: baseline; gap: 9px; }
+.list__line::before { content: ''; order: 1; flex: 1; min-width: 14px; border-bottom: 2px dotted #bdb48f; transform: translateY(-4px); }
+.list h4 { margin: 0; font: 700 20px/1.45 var(--book); }
+.list .price { order: 2; margin: 0; font-size: 14px; }
+.list .price bdi { font-size: 22px; }
+.list__en { margin: 0; text-align: right; font: 400 15px/1.3 var(--book); color: var(--soft); }
+.list__desc { margin: 2px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--soft); }
+.glasses { position: relative; isolation: isolate; display: flex; justify-content: center; gap: 26px; margin-bottom: 22px; }
+.glasses::before { content: ''; position: absolute; z-index: -1; inset: 74px -40px 34px; background: var(--sage); border-radius: 70px; }
+.glasses figure { margin: 0; text-align: center; }
+.glasses img { display: block; height: 196px; width: auto; margin: 0 auto 10px; filter: drop-shadow(0 9px 6px #3d352440); }
+.glasses figcaption { font: 400 15px/1.5 var(--book); color: var(--soft); max-width: 130px; }
+
+/* ---- التقييم: نفس النموذج الأصلي ---- */
+.feedback-card { width: min(540px, 100%); margin: 40px auto 0; }
+#survey-progress-wrapper, #feedback-success-state { scroll-margin-top: calc(var(--bar) + 20px); }
+
+@media (max-width: 820px) {
+  body { background: var(--cream); }
+  .page { width: 100%; margin: 0; padding: 30px 12px 36px; border-radius: 0; box-shadow: none; }
+  .intro { padding-inline: 4px; }
+  .avatar { width: 150px; height: 150px; margin-bottom: 18px; }
+  .intro h1 { font-size: 29px; }
+  .socials { margin-bottom: 26px; }
+  .sheet { margin-top: 18px; padding: 30px 14px 38px; border-radius: 20px; }
+  .wordmark { height: 104px; }
+  .wordmark--mains, .wordmark--breakfast { height: 92px; }
+  .sheet__head h2 { font-size: 22px; }
+  .group { margin-top: 34px; }
+  .group h3 { gap: 14px; margin-bottom: 18px; font-size: 27px; }
+  .plates { --gap: 10px; row-gap: 30px; }
+  .plates .plate { --cols: 2; }
+  .plate__photo { height: 124px; margin-bottom: 9px; }
+  .plate__photo::before { height: 82px; top: 26px; }
+  .m-right .plate__photo::before { right: -30px; border-radius: 45px 0 0 45px; }
+  .m-left .plate__photo::before { left: -30px; border-radius: 0 45px 45px 0; }
+  .plate__photo img { width: 96%; }
+  .plate h4 { font-size: 19px; line-height: 1.35; }
+  .plate__desc { font-size: 13px; }
+  .plates--sky h4 { font-size: 32px; }
+  .plates--sky .plate__desc { font-size: 15px; }
+  .plates--additions .plate { width: 94px; }
+  .groups--list, .group--hot .list { columns: 1; }
+  .groups--list .group { padding-top: 34px; }
+  .glasses { gap: 12px; }
+  .glasses img { height: 168px; }
+  .glasses::before { inset: 62px -30px 30px; border-radius: 0; }
+  .glasses figcaption { max-width: 104px; }
+  .feedback-card input, .feedback-card textarea { font-size: 16px; }
+}
+@media (max-width: 480px) { .bar__tabs a { font-size: 19px; } }
+@media (prefers-reduced-motion: reduce) { .bar *, .plate img { transition: none !important; } }
