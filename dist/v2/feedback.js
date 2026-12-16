@@ -57,7 +57,7 @@
 
     // تحديث خط ونقاط التقدم بسلاسة
     function updateProgress(step) {
-      // يبدأ من النقطة الأولى (0%) وينتقل تدريجياً عبر 25%، 50%، 75%، 100%
+      // يبدأ من النقطة الأولى (0%) وينتقل تدريجيًا عبر 25%، 50%، 75%، 100%
       const percentage = ((step - 1) / (totalSteps - 1)) * 100;
       if (progressFill) {
         progressFill.style.width = `${percentage}%`;
@@ -100,7 +100,7 @@
       // تحريك خط التقدم في نفس وقت بدء الانتقال لتناغم بصري كامل
       updateProgress(targetStep);
 
-      // 1. اختفاء السؤال الحالي تدريجياً (Fade Out)
+      // 1. اختفاء السؤال الحالي تدريجيًا (Fade Out)
       currentElem.classList.remove('active');
       currentElem.classList.add(direction === 'forward' ? 'fade-out-up' : 'fade-out-down');
 
@@ -108,7 +108,7 @@
         currentElem.style.display = 'none';
         currentElem.classList.remove('fade-out-up', 'fade-out-down');
 
-        // 2. ظهور السؤال التالي تدريجياً (Fade In)
+        // 2. ظهور السؤال التالي تدريجيًا (Fade In)
         nextElem.style.display = 'block';
         nextElem.classList.add(direction === 'forward' ? 'fade-in-from-down' : 'fade-in-from-up');
 
@@ -208,11 +208,11 @@
             successCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         } else {
-          showError(data.error || 'تعذر إرسال التقييم حالياً، يرجى المحاولة بعد قليل.');
+          showError(data.error || 'تعذر إرسال التقييم حاليًا، يرجى المحاولة بعد قليل.');
         }
       } catch (err) {
         console.error('Fetch error:', err);
-        showError('تعذر الاتصال بالسيرفر. يرجى التأكد من اتصالك بالإنترنت والمحاولة مجدداً.');
+        showError('تعذر الاتصال بالسيرفر. يرجى التأكد من اتصالك بالإنترنت والمحاولة مجددًا.');
       } finally {
         submitBtn.disabled = false;
         submitBtn.classList.remove('is-loading');
