@@ -123,3 +123,10 @@
 }
 .page { padding-bottom: 104px; }
 @media (prefers-reduced-motion: reduce) { .basket, .basket.is-up, .cart__sheet, .cart.is-in .cart__sheet, .cart__shade, .basket__count, .add__mark { transition-duration: .01s; transition-delay: 0s; } }
+
+/* غطاء الآيفون الشفاف للنقرة الخفيفة */
+.plate, .glasses figure, .add, .step button, .offer button, .choose__list button, .cart__clear { position: relative; }
+.add { z-index: 2; }
+.tick { position: absolute; z-index: 1; inset: 0; display: block; margin: 0; padding: 0; border: 0; background: none; cursor: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tick input { position: absolute; width: 1px; height: 1px; margin: 0; visibility: hidden; }
+:disabled > .tick, #g-additions:not(.is-ready) .tick { pointer-events: none; }

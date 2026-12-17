@@ -89,7 +89,7 @@
   }
 
   function add(id, from) {
-    if (extras.includes(id)) return choose(id);
+    if (extras.includes(id)) return setTimeout(choose, 0, id);
     if ((picks.get(id) || 0) >= MAX) return;
     set(id, (picks.get(id) || 0) + 1);
     celebrate(id, from, `أضيف ${items.get(id).dataset.name} إلى السلة`);
@@ -106,7 +106,7 @@
 
   // الضغط المطوّل ليس نقرة: لا يضيف شيئًا
   let pressed = 0;
-  $('.page').addEventListener('pointerdown', event => { pressed = event.timeStamp; });
+  document.addEventListener('pointerdown', event => { pressed = event.timeStamp; }, true);
   $('.page').addEventListener('click', event => {
     if (event.detail && event.timeStamp - pressed > 500) return;
     const glass = event.target.closest('[data-for]');
@@ -197,7 +197,7 @@
     if (pick) {
       const li = pick.closest('.cart__row'), key = `${li.dataset.id}+${pick.dataset.extra}`;
       set(key, Math.min((picks.get(key) || 0) + Number(pick.dataset.by), picks.get(li.dataset.id)));
-      fillExtras(li.querySelector('.extras'), li.dataset.id);
+      setTimeout(fillExtras, 0, li.querySelector('.extras'), li.dataset.id); // بعد اللمسة: الزر يبقى مكانه حتى ينقر الآيفون
       return;
     }
     const button = event.target.closest('[data-step]');
@@ -214,7 +214,7 @@
 
   clear.addEventListener('click', () => {
     if (!sure) { clear.classList.add('is-sure'); clearText.textContent = 'تأكيد الإفراغ'; sure = setTimeout(unsure, 3500); return; }
-    unsure(); picks.clear(); sync(); list.replaceChildren();
+    setTimeout(() => { unsure(); picks.clear(); sync(); list.replaceChildren(); });
   });
 
   /* ---- اختيار الحلو الذي توضع عليه الإضافة ---- */
@@ -264,6 +264,33 @@
     if (far) close(); else cart.style.removeProperty('--drag');
   };
   head.addEventListener('pointerup', drop); head.addEventListener('pointercancel', drop);
+
+  /* ---- نقرة خفيفة في اليد: إضافة، زيادة، إنقاص، إفراغ ----
+     أندرويد: اهتزاز قصير. آيفون: لا اهتزاز للمواقع، لكن مفتاح النظام ينقر إذا لمسه الإصبع،
+     فنضع فوق الزر غطاءً شفافًا مربوطًا بمفتاح مخفي. إن أوقفته أبل يبقى كل شيء يعمل بلا نقرة. */
+  const TICK = 25, touch = '#g-additions.is-ready .plate, .sheet:not(#dessert) .plate, #dessert .group:not(#g-additions) .plate, .glasses figure, .add, .step button, .offer button, .choose__list button, .cart__clear';
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) {
+    const cover = root => {
+      for (const el of root.querySelectorAll('.plate, .glasses figure, .add, .step button, .offer button, .choose__list button, .cart__clear')) {
+        if (el.querySelector(':scope > .tick')) continue;
+        const label = document.createElement('label'), key = document.createElement('input');
+        label.className = 'tick'; label.setAttribute('aria-hidden', 'true');
+        key.type = 'checkbox'; key.setAttribute('switch', '');
+        key.addEventListener('click', event => event.stopPropagation()); // نسخة ثانية من نفس اللمسة
+        label.append(key); el.append(label);
+      }
+    };
+    cover(document);
+    for (const root of [list, options]) new MutationObserver(() => cover(root)).observe(root, { childList: true, subtree: true });
+    // الضغط المطوّل لا ينقر
+    document.addEventListener('click', event => { if (event.target.className === 'tick' && event.timeStamp - pressed > 500) event.preventDefault(); }, true);
+  } else if (navigator.vibrate) {
+    document.addEventListener('click', event => {
+      const el = event.target.closest(touch);
+      if (el && !el.disabled && event.timeStamp - pressed <= 500) navigator.vibrate(TICK);
+    }, true);
+  }
 
   sync(); place();
 })();
