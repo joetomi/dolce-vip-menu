@@ -147,3 +147,8 @@ body { font-family: var(--text); }
 }
 @media (max-width: 480px) { .bar__tabs a { font-size: 19px; } }
 @media (prefers-reduced-motion: reduce) { .bar *, .plate img { transition: none !important; } }
+
+/* منع النسخ والضغط المطوّل؛ خانات التقييم مستثناة */
+html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }

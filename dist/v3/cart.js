@@ -104,7 +104,11 @@
     fly(id, from).then(land);
   }
 
+  // الضغط المطوّل ليس نقرة: لا يضيف شيئًا
+  let pressed = 0;
+  $('.page').addEventListener('pointerdown', event => { pressed = event.timeStamp; });
   $('.page').addEventListener('click', event => {
+    if (event.detail && event.timeStamp - pressed > 500) return;
     const glass = event.target.closest('[data-for]');
     if (glass) return add(glass.dataset.for, glass.querySelector('img'));
     const el = event.target.closest('[data-item]');

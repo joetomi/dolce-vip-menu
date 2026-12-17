@@ -75,3 +75,11 @@
   document.fonts?.ready.then(moveLine);
   follow();
 })();
+
+// منع النسخ والقائمة والسحب خارج خانات الكتابة
+for (const type of ['contextmenu', 'copy', 'cut', 'dragstart', 'selectstart']) {
+  document.addEventListener(type, event => {
+    const el = event.target.nodeType === 1 ? event.target : event.target.parentElement;
+    if (!el?.closest('input, textarea')) event.preventDefault();
+  });
+}
