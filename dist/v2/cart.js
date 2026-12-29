@@ -3,15 +3,18 @@
   const STORE = 'dolce-cart', KEEP = 4 * 60 * 60 * 1000, MAX = 20;
   const $ = s => document.querySelector(s);
   const bar = $('.bar'), basket = $('.basket'), icon = $('.basket__icon'), handle = $('.basket__handle'), badge = $('.basket__count'), ring = $('.basket__ring');
-  const cart = $('.cart'), sheet = $('.cart__sheet'), list = $('.cart__list'), total = $('.cart__total bdi'), clear = $('.cart__clear'), clearText = $('.cart__clear span'), status = $('#cart-status');
+  const cart = $('.cart'), sheet = $('.cart__sheet'), list = $('.cart__list'), total = $('.cart__total bdi'), clear = $('.cart__clear'), wipe = $('.wipe'), status = $('#cart-status');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const items = new Map([...document.querySelectorAll('[data-item]')].map(el => [el.dataset.item, el]));
   // الإضافة لا تُطلب وحدها: تُحفظ مع الحلو بالشكل  cake_opera+add_nutella
   const extras = [...document.querySelectorAll('#g-additions [data-item]')].map(el => el.dataset.item);
   const sweet = id => items.has(id) && !extras.includes(id) && Boolean(items.get(id).closest('#dessert'));
-  const valid = key => { const [id, extra] = key.split('+'); return extra ? sweet(id) && extras.includes(extra) : items.has(id) && !extras.includes(id); };
-  const priceOf = key => Number(items.get(key.split('+').pop()).dataset.price);
-  let picks = new Map(), peek, sure;
+  const valid = key => { if (key.includes('~')) return kinds(baseOf(key)).includes(kindOf(key)); if (kinds(key).length) return false; const [id, extra] = key.split('+'); return extra ? sweet(id) && extras.includes(extra) : items.has(id) && !extras.includes(id); };
+  // صنف له أنواع (إفطار سكاي): يُحفظ مع نوعه بالشكل  sky_breakfast~أومليت عيون
+  const baseOf = key => key.split('~')[0], kindOf = key => key.split('~')[1] || '';
+  const kinds = id => items.get(id)?.dataset.options?.split('|') || [];
+  const priceOf = key => Number(items.get(baseOf(key.split('+').pop())).dataset.price);
+  let picks = new Map(), peek;
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
@@ -25,7 +28,7 @@
   function sync() {
     try { localStorage.setItem(STORE, JSON.stringify({ at: Date.now(), picks: [...picks] })); } catch { /* كما سبق */ }
     for (const [id, el] of items) {
-      const n = extras.includes(id) ? [...picks].reduce((sum, [key, q]) => sum + (key.endsWith(`+${id}`) ? q : 0), 0) : picks.get(id) || 0;
+      const n = extras.includes(id) ? [...picks].reduce((sum, [key, q]) => sum + (key.endsWith(`+${id}`) ? q : 0), 0) : [...picks].reduce((sum, [key, q]) => sum + (baseOf(key) === id ? q : 0), 0);
       el.classList.toggle('is-picked', n > 0);
       el.querySelector('.add b').textContent = n || '';
     }
@@ -90,6 +93,7 @@
 
   function add(id, from) {
     if (extras.includes(id)) return setTimeout(choose, 0, id);
+    if (kinds(id).length) return setTimeout(chooseKind, 0, id, from);
     if ((picks.get(id) || 0) >= MAX) return;
     set(id, (picks.get(id) || 0) + 1);
     celebrate(id, from, `أضيف ${items.get(id).dataset.name} إلى السلة`);
@@ -117,12 +121,17 @@
 
   /* ---- نافذة السلة ---- */
   function row(id) {
-    const { name, price, sub } = items.get(id).dataset, img = photo(id), li = document.createElement('li');
+    const { name: title, price, sub: en } = items.get(baseOf(id)).dataset, kind = kindOf(id), sub = kind || en, name = kind ? `${title}، ${kind}` : title, img = photo(baseOf(id)), li = document.createElement('li');
     li.className = `cart__row${img ? '' : ' cart__row--text'}`; li.dataset.id = id;
     li.innerHTML = `${img ? '<span class="cart__thumb"><img alt=""></span>' : ''}<div><h4></h4><p class="cart__sub"></p><p class="price"><bdi></bdi> <span>د.ل</span></p></div><div class="step"><button type="button" data-step="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><output></output><button type="button" data-step="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button></div>`;
     if (img) li.querySelector('img').src = img.currentSrc || img.src;
-    li.querySelector('h4').textContent = name;
+    li.querySelector('h4').textContent = title;
     const s = li.querySelector('.cart__sub'); s.textContent = sub || ''; s.hidden = !sub; if (sub && /^[\x00-ɏ’]+$/.test(sub)) { s.lang = 'en'; s.dir = 'ltr'; s.style.textAlign = 'right'; }
+    if (kind) { // اختيار الضيف وليس محتويات الطبق:  الأومليت: شوفان وموز
+      const label = items.get(baseOf(id)).dataset.choose.replace(/^اختر نوع /, ''), value = document.createElement('b');
+      value.textContent = kind.replace(/^أومليت /, '');
+      s.className = 'cart__sub cart__kind'; s.replaceChildren(`${label}: `, value);
+    }
     li.querySelector('.price bdi').textContent = price;
     li.querySelector('output').textContent = picks.get(id);
     li.querySelector('[data-step="1"]').setAttribute('aria-label', `زيادة ${name}`);
@@ -152,7 +161,7 @@
   const parts = [...bar.querySelectorAll('[data-section]')].map(tab => [tab.dataset.section, tab.textContent]);
   function build() {
     list.replaceChildren(...parts.flatMap(([section, label]) => {
-      const ids = [...picks.keys()].filter(id => !id.includes('+') && items.get(id).closest('.sheet').id === section);
+      const ids = [...picks.keys()].filter(id => !id.includes('+') && items.get(baseOf(id)).closest('.sheet').id === section);
       if (!ids.length) return [];
       const part = document.createElement('section'), title = document.createElement('h3'), ul = document.createElement('ul');
       part.className = 'cart__part'; title.className = 'cart__title'; title.textContent = label;
@@ -164,7 +173,7 @@
   let closing;
   function open() {
     if (cart.open) return;
-    build(); unsure();
+    build(); ask(false);
     cart.style.removeProperty('--drag');
     cart.showModal();
     cart.focus({ preventScroll: true });
@@ -175,6 +184,7 @@
   function close() {
     if (!cart.classList.contains('is-in')) return;
     cart.classList.remove('is-in', 'is-dragging');
+    ask(false);
     clearTimeout(closing);
     closing = setTimeout(() => { cart.close(); place(); }, still.matches ? 0 : 310);
   }
@@ -185,11 +195,33 @@
   };
   cart.addEventListener('touchmove', hold, { passive: false });
   cart.addEventListener('wheel', hold, { passive: false });
-  function unsure() { clearTimeout(sure); sure = 0; clear.classList.remove('is-sure'); clearText.textContent = 'إفراغ السلة'; }
+  // تأكيد الإفراغ: دائرة في وسط الشاشة، والسلة خلفها لا تستجيب حتى يختار الضيف
+  // بعد التأكيد: يتلاشى الكلام، تظهر في الطبق سلة تميل فتفرغ ثم تعتدل، يتلاشى الطبق، ثم تظهر السلة الفارغة. خط زمني واحد بلا قطع
+  let pouring = false;
+  function empty() { picks.clear(); sync(); list.replaceChildren(); status.textContent = 'أُفرغت السلة'; }
+  function pour() {
+    pouring = true;
+    const soft = 'cubic-bezier(.45, 0, .55, 1)', plate = $('.wipe__circle');
+    const play = (el, frames, delay, duration, easing = soft) => el.animate(frames, { delay, duration, easing, fill: 'both' });
+    const fade = (el, from, to, delay, duration) => play(el, [{ opacity: from }, { opacity: to }], delay, duration, 'ease-in-out');
+    const run = [...plate.children].filter(el => !el.matches('.plate-art, .pour')).map(el => fade(el, 1, 0, 0, 380));
+    run.push(fade($('.pour'), 0, 1, 320, 480));
+    run.push(play($('.pour__basket'), [{ transform: 'rotate(0deg)' }, { transform: 'translate(3px, -4px) rotate(-128deg)', offset: .42 }, { transform: 'translate(3px, -4px) rotate(-128deg)', offset: .72 }, { transform: 'rotate(0deg)' }], 850, 1900));
+    document.querySelectorAll('.pour__item').forEach((el, i) => run.push(play(el, [{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .55 }, { transform: `translate(${[-5, 1, 6][i]}px, -21px)`, opacity: 0 }], 1300 + [1, 2, 0][i] * 130, 620, 'cubic-bezier(.5, 0, .8, .7)')));
+    run.push(fade(wipe, 1, 0, 2800, 600));
+    const last = play(sheet, [{ opacity: 1 }, { opacity: 0, offset: .1 }, { opacity: 0, offset: .8 }, { opacity: 1 }], 0, 3800, 'linear');
+    run.push(last); setTimeout(empty, 420); // تتغير المحتويات وهي مخفية
+    last.finished.catch(() => {}).then(() => {
+      wipe.style.transition = 'none'; ask(false); void wipe.offsetHeight;
+      run.forEach(a => a.cancel());
+      wipe.style.transition = ''; pouring = false; cart.focus({ preventScroll: true });
+    });
+  }
+  function ask(on) { wipe.classList.toggle('is-on', on); wipe.inert = !on; sheet.inert = on; }
 
   basket.addEventListener('click', open);
   $('.cart__close').addEventListener('click', close);
-  cart.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  cart.addEventListener('cancel', event => { event.preventDefault(); if (pouring) return; if (wipe.inert) close(); else ask(false); });
   cart.addEventListener('click', event => { if (event.target === cart || event.target.className === 'cart__shade') close(); });
 
   list.addEventListener('click', event => {
@@ -213,13 +245,19 @@
   });
 
   clear.addEventListener('click', () => {
-    if (!sure) { clear.classList.add('is-sure'); clearText.textContent = 'تأكيد الإفراغ'; sure = setTimeout(unsure, 3500); return; }
-    setTimeout(() => { unsure(); picks.clear(); sync(); list.replaceChildren(); });
+    setTimeout(() => { ask(true); $('.wipe__no').focus({ preventScroll: true }); }); // بعد اللمسة: الزر يبقى مكانه حتى ينقر الآيفون
+  });
+  wipe.addEventListener('click', event => {
+    if (pouring) return;
+    if (event.target.closest('.wipe__yes')) { if (!still.matches) return pour(); empty(); }
+    else if (event.target !== wipe && !event.target.closest('.wipe__no')) return;
+    ask(false); cart.focus({ preventScroll: true });
   });
 
   /* ---- اختيار الحلو الذي توضع عليه الإضافة ---- */
   const chooser = $('.choose'), options = $('.choose__list');
   function choose(extra) {
+    plainChooser();
     const sweets = [...picks.keys()].filter(sweet);
     if (!sweets.length || chooser.open) return;
     const name = items.get(extra).dataset.name;
@@ -238,6 +276,77 @@
       });
       li.append(button); return li;
     }));
+    present();
+  }
+  const panel = chooser.querySelector('.cart__sheet');
+  function plainChooser() { panel.querySelectorAll('.choose__pan, .choose__foot, .egg').forEach(el => el.remove()); options.removeAttribute('role'); options.removeAttribute('aria-labelledby'); }
+  // اختيار نوع واحد (أومليت إفطار سكاي): بيضة واحدة في المقلاة، تقفز إلى صحن النوع المختار، وتنتقل معه إن غيّر الضيف رأيه
+  function chooseKind(id, from) {
+    if (chooser.open) return;
+    plainChooser();
+    const { name, choose: title } = items.get(id).dataset;
+    const make = (tag, className, parent, html = '') => { const el = document.createElement(tag); el.className = className; el.innerHTML = html; parent.append(el); return el; };
+    $('#choose-title').textContent = title;
+    options.replaceChildren(); options.setAttribute('role', 'radiogroup'); options.setAttribute('aria-labelledby', 'choose-title');
+    const pan = make('span', 'choose__pan', panel.querySelector('.cart__head'), '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M43 43l14 14" stroke="#6b4a2c" stroke-width="6.500" stroke-linecap="round"/><circle cx="27" cy="27" r="25" fill="#4a3a2c"/><circle cx="27" cy="27" r="20.500" fill="#61503f"/><path d="M12 22a16 16 0 0 1 10-10" fill="none" stroke="#ffffff40" stroke-width="2" stroke-linecap="round"/></svg>');
+    const egg = make('span', 'egg', pan, '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4.500c5-1.600 9.500 1 11 5.200 1.200 3.300 4.800 5 4.700 9.800-.1 4.200-3.200 5.400-4.400 9-1.500 4.600-5.800 7.400-10.600 6.500-3.500-.7-5.600.6-9.200-1.300-4-2.100-3.700-5.700-5.600-8.900-2.200-3.700-1.900-8 1-11.200 2.300-2.500 2.700-4.600 5.800-6.600 2.700-1.700 4.700-1.600 7.300-2.500z" fill="#fffefa" stroke="#e2d3b4" stroke-width="1.200"/><circle cx="20.500" cy="19.500" r="7.600" fill="#f0a62c"/><circle cx="20.500" cy="19" r="6.400" fill="#f8bd45"/><path d="M16.800 17.200a4.600 4.600 0 0 1 3-2.500" fill="none" stroke="#fff3cf" stroke-width="1.700" stroke-linecap="round"/></svg>');
+    const glide = make('li', 'choose__glide', options); glide.setAttribute('role', 'presentation');
+    const foot = make('div', 'choose__foot', panel), go = make('button', 'choose__go', foot, '<span>أضف إلى السلة</span><span class="choose__price"><bdi></bdi> د.ل</span>');
+    go.type = 'button'; go.disabled = true; go.querySelector('bdi').textContent = priceOf(id);
+    let chosen = '', hop;
+    const radios = kinds(id).map(kind => {
+      const li = make('li', '', options), button = make('button', 'choose__kind', li, '<b></b><span class="choose__plate" aria-hidden="true"><svg class="choose__tick" viewBox="0 0 24 24"><path d="M6.500 12.500l3.800 3.800 7.200-8"/></svg></span>');
+      li.setAttribute('role', 'presentation');
+      button.type = 'button'; button.setAttribute('role', 'radio'); button.setAttribute('aria-checked', 'false');
+      button.disabled = (picks.get(`${id}~${kind}`) || 0) >= MAX;
+      button.querySelector('b').textContent = kind;
+      button.addEventListener('click', () => pick(button, kind));
+      return button;
+    });
+    function pick(button, kind) {
+      if (chosen === kind || !chooser.classList.contains('is-in')) return;
+      const first = !chosen, li = button.parentElement; chosen = kind;
+      radios.forEach(el => el.setAttribute('aria-checked', String(el === button)));
+      // الخلفية تنزلق مع الاختيار مثل المفتاح
+      if (first) glide.style.transition = 'opacity .3s';
+      glide.style.transform = `translateY(${li.offsetTop}px)`; glide.style.height = `${li.offsetHeight}px`;
+      if (first) void glide.offsetHeight;
+      glide.style.transition = ''; glide.classList.add('is-on');
+      options.classList.add('has-choice'); pan.classList.add('is-empty'); go.disabled = false;
+      go.classList.remove('is-ready'); void go.offsetWidth; go.classList.add('is-ready'); // النبض يبدأ بعد أن تستقر البيضة
+      leap(button.querySelector('.choose__plate'));
+    }
+    function leap(plate) {
+      const a = egg.getBoundingClientRect(); // موضعها الآن، حتى لو كانت في منتصف قفزة
+      hop = null; egg.getAnimations().forEach(motion => motion.cancel());
+      egg.style.cssText = ''; // بلا هذا يبقى موضع القفزة السابقة، فتسقط البيضة في غير صحنها
+      plate.append(egg);
+      if (still.matches) return;
+      const b = egg.getBoundingClientRect(), base = panel.getBoundingClientRect(), dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
+      panel.append(egg); egg.style.cssText = `left:${b.left - base.left + b.width / 2}px;top:${b.top - base.top + b.height / 2}px`;
+      const high = 26 + Math.min(26, Math.abs(dy) * .16), size = a.width / b.width, frames = [];
+      for (let i = 0; i <= 16; i++) { const t = i / 16, e = t * t * (3 - 2 * t); frames.push({ transform: `translate(${dx * (1 - e)}px, ${dy * (1 - e) - high * 4 * t * (1 - t)}px) rotate(${Math.sin(t * Math.PI) * -14}deg) scale(${size + (1 - size) * e + .16 * Math.sin(t * Math.PI)})`, offset: t * .74 }); }
+      frames.push({ transform: 'scale(1.16, .84)', offset: .83 }, { transform: 'scale(.95, 1.06)', offset: .92 }, { transform: 'none', offset: 1 });
+      const mine = hop = egg.animate(frames, { duration: 620 });
+      mine.finished.then(() => { if (hop === mine) { egg.style.cssText = ''; plate.append(egg); hop = null; } }).catch(() => {});
+    }
+    options.onkeydown = event => {
+      const step = { ArrowDown: 1, ArrowLeft: 1, ArrowUp: -1, ArrowRight: -1 }[event.key], at = radios.indexOf(document.activeElement);
+      if (!step || at < 0) return;
+      event.preventDefault(); const next = radios[(at + step + radios.length) % radios.length]; next.focus(); next.click();
+    };
+    go.addEventListener('click', () => {
+      if (!chosen || !chooser.classList.contains('is-in')) return;
+      const kind = chosen, key = `${id}~${kind}`;
+      set(key, (picks.get(key) || 0) + 1);
+      shut();
+      setTimeout(() => celebrate(id, from, `أضيف ${name}، ${kind} إلى السلة`), still.matches ? 0 : 260);
+    });
+    present();
+    // هزّة خفيفة واحدة تلفت النظر إلى البيضة
+    if (!still.matches) egg.animate([{ transform: 'none' }, { transform: 'translateY(-5px) rotate(-7deg)', offset: .35 }, { transform: 'scale(1.09, .92)', offset: .65 }, { transform: 'none' }], { duration: 560, delay: 620, easing: 'ease-in-out' });
+  }
+  function present() {
     chooser.showModal(); chooser.focus({ preventScroll: true }); chooser.scrollTop = 0;
     void chooser.querySelector('.cart__sheet').offsetHeight;
     chooser.classList.add('is-in');
@@ -268,11 +377,11 @@
   /* ---- نقرة خفيفة في اليد: إضافة، زيادة، إنقاص، إفراغ ----
      أندرويد: اهتزاز قصير. آيفون: لا اهتزاز للمواقع، لكن مفتاح النظام ينقر إذا لمسه الإصبع،
      فنضع فوق الزر غطاءً شفافًا مربوطًا بمفتاح مخفي. إن أوقفته أبل يبقى كل شيء يعمل بلا نقرة. */
-  const TICK = 25, touch = '#g-additions.is-ready .plate, .sheet:not(#dessert) .plate, #dessert .group:not(#g-additions) .plate, .glasses figure, .add, .step button, .offer button, .choose__list button, .cart__clear';
+  const TICK = 25, touch = '#g-additions.is-ready .plate, .sheet:not(#dessert) .plate, #dessert .group:not(#g-additions) .plate, .glasses figure, .add, .step button, .offer button, .choose__list button, .cart__clear, .choose__go, .wipe button';
   const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (ios) {
     const cover = root => {
-      for (const el of root.querySelectorAll('.plate, .glasses figure, .add, .step button, .offer button, .choose__list button, .cart__clear')) {
+      for (const el of root.querySelectorAll('.plate, .glasses figure, .add, .step button, .offer button, .choose__list button, .cart__clear, .choose__go, .wipe button')) {
         if (el.querySelector(':scope > .tick')) continue;
         const label = document.createElement('label'), key = document.createElement('input');
         label.className = 'tick'; label.setAttribute('aria-hidden', 'true');
@@ -282,7 +391,7 @@
       }
     };
     cover(document);
-    for (const root of [list, options]) new MutationObserver(() => cover(root)).observe(root, { childList: true, subtree: true });
+    for (const root of [list, chooser]) new MutationObserver(() => cover(root)).observe(root, { childList: true, subtree: true });
     // الضغط المطوّل لا ينقر
     document.addEventListener('click', event => { if (event.target.className === 'tick' && event.timeStamp - pressed > 500) event.preventDefault(); }, true);
   } else if (navigator.vibrate) {
