@@ -377,11 +377,7 @@ h1 { margin: 0 0 6px; font-size: 22px; line-height: 1.55; font-weight: 600; lett
   pointer-events: none;
 }
 
-.survey-option:hover {
-  border-color: #c9a55f;
-  background: #1b2748;
-  transform: translateY(-1px);
-}
+@media (hover: hover) { .survey-option:not(.selected):hover { border-color: #c9a55f; } } /* باللمس يبقى الإطار بعد التمرير فيبدو الخيار مختارًا */
 
 .survey-option.selected {
   border-color: #e8cf9a;
