@@ -4,9 +4,11 @@
   "outputDirectory": "dist",
   "framework": null,
   "redirects": [
-    { "source": "/v3/ramadan-booking", "destination": "/v4/ramadan", "permanent": false },
-    { "source": "/v3/ramadan-booking/:path*", "destination": "/v4/ramadan/:path*", "permanent": false },
-    { "source": "/v3/ramadan-menu", "destination": "/v4/ramadan", "permanent": false },
-    { "source": "/v3/ramadan-menu/:path*", "destination": "/v4/ramadan/:path*", "permanent": false }
+    { "source": "/v3/ramadan-booking", "destination": "/v3/ramadan", "permanent": false },
+    { "source": "/v3/ramadan-booking/:path*", "destination": "/v3/ramadan/:path*", "permanent": false },
+    { "source": "/v3/ramadan-menu", "destination": "/v3/ramadan", "permanent": false },
+    { "source": "/v3/ramadan-menu/:path*", "destination": "/v3/ramadan/:path*", "permanent": false },
+    { "source": "/v4/ramadan", "destination": "/v3/ramadan", "permanent": false },
+    { "source": "/v4/ramadan/:path*", "destination": "/v3/ramadan/:path*", "permanent": false }
   ]
 }

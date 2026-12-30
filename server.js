@@ -151,9 +151,9 @@ const server = http.createServer(async (req, res) => {
   }
 
   // رمضان رابط واحد (نفس التحويل في vercel.json)
-  const moved = pathname.match(/^\/v3\/ramadan-(?:booking|menu)(\/.*)?$/);
+  const moved = pathname.match(/^\/(?:v3\/ramadan-(?:booking|menu)|v4\/ramadan)(\/.*)?$/);
   if (moved) {
-    res.writeHead(307, { Location: `/v4/ramadan${moved[1] || ''}` });
+    res.writeHead(307, { Location: `/v3/ramadan${moved[1] || ''}` });
     res.end();
     return;
   }

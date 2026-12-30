@@ -1,8 +1,8 @@
-"""بعد أي تعديل على أصناف dist/v4/ramadan أو أسعارها شغّل هذا الملف:
+"""بعد أي تعديل على أصناف dist/v3/ramadan أو أسعارها شغّل هذا الملف:
 يُنشئ api/_ramadan-menu.js، الأسماء والأسعار التي يعتمدها الخادم في رسالة الحجز"""
 import html,json,os,re
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
-h=open(R+'/dist/v4/ramadan/index.html',encoding='utf-8').read()
+h=open(R+'/dist/v3/ramadan/index.html',encoding='utf-8').read()
 rows=re.findall(r'data-item="([^"]+)" data-name="([^"]+)"[^>]*?data-price="([\d.]+)"',h)
 assert len(rows)==len(re.findall(r'data-item="',h))==len({r[0] for r in rows})
 num=lambda p:int(p) if float(p).is_integer() else float(p)

@@ -5,7 +5,7 @@
  */
 
 import { escapeHtml } from './feedback.js';
-import { IFTAR } from '../dist/v4/ramadan/times.js'; // الوقت يحدده المطعم، ولا يؤخذ من الزبون
+import { IFTAR } from '../dist/v3/ramadan/times.js'; // الوقت يحدده المطعم، ولا يؤخذ من الزبون
 import { MENU } from './_ramadan-menu.js'; // الأسماء والأسعار من هنا، ولا تؤخذ من المتصفح
 
 const MAX_GUESTS = 99; // حد تقني لمنع القيم الخاطئة، وليس سعة المطعم

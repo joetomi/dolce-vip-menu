@@ -93,10 +93,12 @@
 <link rel="stylesheet" href="/v3/ramadan/menu.css">
 <link rel="stylesheet" href="/v3/ramadan/cart.css">
 <link rel="stylesheet" href="/v3/ramadan/ramadan.css">
-<script src="/v3/ramadan/menu.js" defer></script><script src="/v3/ramadan/cart.js" defer></script><script src="/v3/ramadan/feedback.js" defer></script>
+<link rel="stylesheet" href="/v3/ramadan/booking.css">
+<script src="/v3/ramadan/menu.js" defer></script><script src="/v3/ramadan/cart.js" defer></script><script src="/v3/ramadan/feedback.js" defer></script><script type="module" src="/v3/ramadan/booking.js"></script>
 </head><body>
 <main class="page"><header class="intro"><svg class="lantern lantern--a" viewBox="0 0 60 190" aria-hidden="true"><path class="lantern__cord" d="M30 0v84"/><circle class="lantern__line" cx="30" cy="89" r="5"/><path class="lantern__body" d="M19 108q2-12 11-15 9 3 11 15Z"/><path class="lantern__glass" d="M17 111h26l6 14-7 34H18l-7-34Z"/><path class="lantern__line" d="M17 111h26l6 14-7 34H18l-7-34ZM30 111v48M23 111l-3 14 4 34M37 111l3 14-4 34M11 125h38"/><path class="lantern__flame" d="M30 126c5 7 6 10 6 14a6 6 0 0 1-12 0c0-4 1-7 6-14Z"/><path class="lantern__body" d="M15 159h30l-4 7H19Z"/><path class="lantern__line" d="M30 166v14"/><circle class="lantern__body" cx="30" cy="182" r="2.500"/></svg><svg class="lantern lantern--b" viewBox="0 0 60 190" aria-hidden="true"><path class="lantern__cord" d="M30 0v84"/><circle class="lantern__line" cx="30" cy="89" r="5"/><path class="lantern__body" d="M19 108q2-12 11-15 9 3 11 15Z"/><path class="lantern__glass" d="M17 111h26l6 14-7 34H18l-7-34Z"/><path class="lantern__line" d="M17 111h26l6 14-7 34H18l-7-34ZM30 111v48M23 111l-3 14 4 34M37 111l3 14-4 34M11 125h38"/><path class="lantern__flame" d="M30 126c5 7 6 10 6 14a6 6 0 0 1-12 0c0-4 1-7 6-14Z"/><path class="lantern__body" d="M15 159h30l-4 7H19Z"/><path class="lantern__line" d="M30 166v14"/><circle class="lantern__body" cx="30" cy="182" r="2.500"/></svg><div class="moon"><svg class="crest" viewBox="0 0 260 212" role="img" aria-label="شعار DOLCE"><defs><linearGradient id="gold" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#f7e2ac"/><stop offset=".5" stop-color="#dcb562"/><stop offset="1" stop-color="#a97c34"/></linearGradient><clipPath id="disc"><circle cx="130" cy="0" r="1"/></clipPath></defs><path class="crest__moon" fill="url(#gold)" d="M198.3 140.0A92 92 0 1 1 135.4 19.0A76 76 0 1 0 198.3 140.0Z"/><g class="crest__star"><path transform="translate(186 46) scale(1.7)" d="M0-6 1.200-1.200 6 0 1.200 1.200 0 6-1.200 1.200-6 0-1.200-1.200Z"/><path transform="translate(212 66) scale(0.9)" d="M0-6 1.200-1.200 6 0 1.200 1.200 0 6-1.200 1.200-6 0-1.200-1.200Z"/><path transform="translate(166 28) scale(0.7)" d="M0-6 1.200-1.200 6 0 1.200 1.200 0 6-1.200 1.200-6 0-1.200-1.200Z"/></g><image href="/v3/ramadan/word.webp" x="74" y="78.3" width="158" height="33.3"/></svg></div>
   <h1 lang="en" dir="ltr">DOLCE SKY</h1><p class="kareem">رمضان كريم</p>
+  <p class="book-how">اختر أصنافك من المنيو، ثم أكمل الحجز من السلة</p>
   <section class="guest-notice" id="restaurant-notice" aria-labelledby="restaurant-notice-title">
     <div class="guest-notice__heading">
       <span class="guest-notice__icon" aria-hidden="true">i</span>
@@ -313,12 +315,51 @@
   </form>
 </section></main>
 <button type="button" class="basket" aria-label="سلة دولتشي سكاي" aria-haspopup="dialog" tabindex="-1"><span class="basket__ring" aria-hidden="true"></span><span class="basket__icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="basket__handle" d="M8.5 14.5C8.5 8.4 11.6 5 16 5s7.500 3.400 7.500 9.500"/><path d="M4.500 14.500h23"/><path d="M6.300 14.500l2 10.200c.3 1.400 1.300 2.300 2.700 2.300h10c1.400 0 2.400-.9 2.700-2.300l2-10.200"/><path d="M12.300 18.500l.7 4.500M19.700 18.500l-.7 4.500M16 18.500V23"/></svg></span><b class="basket__count" aria-hidden="true"></b></button>
+<button type="button" class="nudge" data-book aria-haspopup="dialog" tabindex="-1">أكمل الحجز</button>
 <dialog class="cart" aria-labelledby="cart-title" tabindex="-1" autofocus><div class="cart__shade"></div><div class="cart__sheet">
 <header class="cart__head"><span class="cart__grip" aria-hidden="true"></span><h2 id="cart-title">سلة دولتشي سكاي</h2><button type="button" class="cart__clear" aria-label="إفراغ السلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l.8 11.200c.1 1 .8 1.800 1.800 1.800h4.800c1 0 1.700-.8 1.800-1.800L17 7M10.500 11v5M13.500 11v5"/></svg><span>إفراغ</span></button><button type="button" class="cart__close" aria-label="إغلاق السلة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-<div class="cart__body"><p class="cart__note">اجمع هنا كل ما يعجبك من المنيو، وعندما يصلك النادل اعرض عليه هذه القائمة ليأخذ طلبك.</p>
+<div class="cart__body"><p class="cart__note">راجع أصنافك، ثم أكمل الحجز ليصل طلبك إلى المطعم مع موعدك.</p>
 <div class="cart__list"></div><p class="cart__empty">لم تختر شيئًا بعد. اضغط علامة + بجانب أي صنف وسيظهر هنا.</p></div>
-<footer class="cart__foot"><p class="cart__total">المجموع <bdi></bdi> <span>د.ل</span></p></footer>
+<footer class="cart__foot"><p class="cart__total">المجموع <bdi></bdi> <span>د.ل</span></p><button type="button" class="cart__book" data-book>أكمل الحجز</button></footer>
 </div><div class="wipe" role="alertdialog" aria-labelledby="wipe-title" aria-describedby="wipe-text" inert><div class="wipe__circle"><svg class="plate-art" viewBox="0 0 340 340" aria-hidden="true"><defs><g id="plate-leaf"><path class="plate-art__leaf" d="M170 32c-9-1-15-6-17-14 9 0 15 5 17 14zM170 32c9-1 15-6 17-14-9 0-15 5-17 14z"/><circle class="plate-art__dot" cx="170" cy="14.500" r="2.200"/></g></defs><circle class="plate-art__line" cx="170" cy="170" r="165.500" stroke-width="2.500"/><use href="#plate-leaf" transform="rotate(0 170 170)"/><use href="#plate-leaf" transform="rotate(18 170 170)"/><use href="#plate-leaf" transform="rotate(36 170 170)"/><use href="#plate-leaf" transform="rotate(54 170 170)"/><use href="#plate-leaf" transform="rotate(72 170 170)"/><use href="#plate-leaf" transform="rotate(90 170 170)"/><use href="#plate-leaf" transform="rotate(108 170 170)"/><use href="#plate-leaf" transform="rotate(126 170 170)"/><use href="#plate-leaf" transform="rotate(144 170 170)"/><use href="#plate-leaf" transform="rotate(162 170 170)"/><use href="#plate-leaf" transform="rotate(180 170 170)"/><use href="#plate-leaf" transform="rotate(198 170 170)"/><use href="#plate-leaf" transform="rotate(216 170 170)"/><use href="#plate-leaf" transform="rotate(234 170 170)"/><use href="#plate-leaf" transform="rotate(252 170 170)"/><use href="#plate-leaf" transform="rotate(270 170 170)"/><use href="#plate-leaf" transform="rotate(288 170 170)"/><use href="#plate-leaf" transform="rotate(306 170 170)"/><use href="#plate-leaf" transform="rotate(324 170 170)"/><use href="#plate-leaf" transform="rotate(342 170 170)"/><circle class="plate-art__line" cx="170" cy="170" r="131" stroke-width="1.200"/></svg><svg class="wipe__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l.8 11.200c.1 1 .8 1.800 1.800 1.800h4.800c1 0 1.700-.8 1.800-1.800L17 7M10.500 11v5M13.500 11v5"/></svg><h3 id="wipe-title">إفراغ السلة؟</h3><p id="wipe-text">سيُحذف كل ما اخترته</p><button type="button" class="wipe__yes">نعم، أفرغها</button><button type="button" class="wipe__no">إلغاء</button><svg class="pour" viewBox="0 0 64 64" aria-hidden="true"><g class="pour__basket"><path class="pour__line" d="M24.500 30.500C24.500 24.400 27.600 21 32 21s7.500 3.400 7.500 9.500"/><g class="pour__item"><circle cx="26" cy="29" r="3.600" fill="#b5523f"/><path d="M26 25.600c.3-1.300 1.200-2 2.400-2.100" stroke="#7d8358" stroke-width="1" fill="none" stroke-linecap="round"/></g><g class="pour__item"><path d="M31.500 31c-3.300-3-3.200-6.800.8-9.600 3.300 3 3.200 6.800-.8 9.600z" fill="#8d9268"/></g><g class="pour__item"><circle cx="37.600" cy="29.200" r="3.300" fill="#d9a441"/><circle cx="37.600" cy="29.200" r="1.300" fill="#f3d58d"/></g><path class="pour__line pour__body" d="M22.300 30.500l2 10.200c.3 1.400 1.300 2.300 2.700 2.300h10c1.400 0 2.400-.9 2.700-2.300l2-10.200z"/><path class="pour__line" d="M20.500 30.500h23M28.300 34.500l.7 4.500M35.700 34.500l-.7 4.500M32 34.500V39"/></g></svg></div></div></dialog>
 <dialog class="cart choose" aria-labelledby="choose-title" tabindex="-1" autofocus><div class="cart__shade"></div><div class="cart__sheet"><header class="cart__head"><h2 id="choose-title"></h2><button type="button" class="cart__close" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="cart__body"><ul class="choose__list"></ul></div></div></dialog>
 <p class="sr" role="status" id="cart-status"></p>
+<!-- حجز طاولة: خطوتان ثم تأكيد وصول الطلب -->
+<dialog class="cart book" aria-labelledby="book-title" tabindex="-1" autofocus><div class="cart__shade"></div><div class="cart__sheet">
+<header class="cart__head"><h2 id="book-title" tabindex="-1">أكمل الحجز</h2><button type="button" class="cart__close" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<form class="cart__body book__form" novalidate>
+  <div class="book__step" data-step="1">
+    <div class="book__recap book__order"><p></p><button type="button" class="book__basket">السلة</button></div>
+    <p class="book__row"><span class="book__label">وقت الإفطار</span><span class="book__time"></span></p>
+    <div class="book__row book__row--pick" data-field="date"><label class="book__label" for="book-date">اليوم</label><span class="book__value" aria-hidden="true">اختر اليوم</span><input type="date" id="book-date" name="date" required aria-describedby="err-date"></div>
+    <p class="book__error" id="err-date"></p>
+    <div class="book__row" data-field="guests"><label class="book__label" for="book-guests">عدد الضيوف</label>
+      <span class="step"><button type="button" data-guests="1" aria-label="زيادة عدد الضيوف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button><input type="text" id="book-guests" name="guests" inputmode="numeric" maxlength="2" value="2" autocomplete="off" aria-describedby="book-age err-guests"><button type="button" data-guests="-1" aria-label="إنقاص عدد الضيوف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button></span></div>
+    <p class="book__hint" id="book-age">نستقبل الضيوف من عمر 12 سنة فما فوق</p>
+    <p class="book__error" id="err-guests"></p>
+    <button type="button" class="book__go book__next">متابعة</button>
+  </div>
+  <div class="book__step" data-step="2" hidden>
+    <div class="book__recap"><p></p><button type="button" class="book__edit">تعديل</button></div>
+    <div class="book__field" data-field="name"><label for="book-name">الاسم</label><input type="text" id="book-name" name="name" maxlength="60" autocomplete="name" required aria-describedby="err-name"></div>
+    <p class="book__error" id="err-name"></p>
+    <div class="book__field" data-field="phone"><label for="book-phone">رقم الواتساب</label><input type="tel" id="book-phone" name="phone" maxlength="25" dir="ltr" autocomplete="tel" placeholder="09xxxxxxxx" required aria-describedby="book-wa err-phone"></div>
+    <p class="book__hint book__hint--wa" id="book-wa">تأكد أن الرقم عليه واتساب، فالمطعم سيتواصل معك عليه لتأكيد الحجز.</p>
+    <p class="book__error" id="err-phone"></p>
+    <div class="book__field" data-field="note"><label for="book-note">ملاحظة <small>(اختياري)</small></label><textarea id="book-note" name="note" rows="2" maxlength="300" placeholder="مناسبة خاصة، أو مكان تفضله في المطعم" aria-describedby="err-note"></textarea></div>
+    <p class="book__error" id="err-note"></p>
+    <p class="book__alert" role="alert"></p>
+    <button type="submit" class="book__go book__send">إرسال طلب الحجز</button>
+  </div>
+  <div class="book__step book__done" data-step="3" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 6a19 19 0 1 0 11 27A16 16 0 0 1 31 6Z"/></svg>
+    <h3 tabindex="-1">وصلنا طلب حجزك</h3>
+    <p class="book__recap-end"></p>
+    <p class="book__order-end"></p>
+    <p>سيتواصل معك المطعم على واتساب <bdi dir="ltr" class="book__tel"></bdi> لتأكيد الطاولة. الحجز غير مؤكد حتى ذلك الوقت.</p>
+    <p class="book__code">رقم الطلب <bdi></bdi></p>
+    <p class="book__preview" hidden>نسخة معاينة: لم يُرسل شيء إلى المطعم</p>
+    <button type="button" class="book__go book__finish">تم</button>
+  </div>
+</form></div></dialog>
 </body></html>

@@ -1,6 +1,6 @@
-// سلة الطلبات: تجمع اختيارات الضيف على جهازه فقط، ولا ترسل أي شيء
+// سلة الطلبات: تجمع اختيارات الضيف على جهازه، وتُرسل فقط مع طلب الحجز (booking.js)
 (() => {
-  const STORE = 'dolce-cart-ramadan', KEEP = 4 * 60 * 60 * 1000, MAX = 20;
+  const STORE = 'dolce-cart-ramadan-booking', KEEP = 4 * 60 * 60 * 1000, MAX = 20;
   const $ = s => document.querySelector(s);
   const bar = $('.bar'), basket = $('.basket'), icon = $('.basket__icon'), handle = $('.basket__handle'), badge = $('.basket__count'), ring = $('.basket__ring');
   const cart = $('.cart'), sheet = $('.cart__sheet'), list = $('.cart__list'), total = $('.cart__total bdi'), clear = $('.cart__clear'), wipe = $('.wipe'), status = $('#cart-status');
@@ -39,7 +39,24 @@
     cart.classList.toggle('is-empty', !n);
     total.textContent = [...picks].reduce((sum, [key, q]) => sum + q * priceOf(key), 0);
     $('#g-additions')?.classList.toggle('is-ready', [...picks.keys()].some(sweet));
+    if (!n) tuck();
   }
+
+  /* ---- «أكمل الحجز» يخرج من السلة بعد كل إضافة ثم يعود إليها، ويبقى ظاهرًا في آخر الصفحة ---- */
+  const nudge = $('.nudge');
+  let out;
+  function tuck() { clearTimeout(out); out = 0; nudge.classList.remove('is-out'); nudge.tabIndex = -1; }
+  function invite(stay = 7000) {
+    if (!count()) return;
+    nudge.classList.add('is-out'); nudge.tabIndex = 0;
+    clearTimeout(out); out = stay ? setTimeout(() => { out = 0; if (!ended) tuck(); }, stay) : 0;
+  }
+  let ended = false;
+  new IntersectionObserver(([entry]) => { ended = entry.isIntersecting; if (ended) invite(0); else if (!out) tuck(); }).observe($('.feedback-card') || $('.page').lastElementChild);
+  window.dolceCart = {
+    items: () => [...picks], total: () => [...picks].reduce((sum, [key, q]) => sum + q * priceOf(key), 0),
+    open: () => open(), close: () => close(), clear: () => { picks.clear(); sync(); list.replaceChildren(); },
+  };
 
   function set(id, n) {
     if (n > 0) picks.set(id, Math.min(n, MAX)); else picks.delete(id);
@@ -104,8 +121,8 @@
     clearTimeout(peek);
     peek = setTimeout(() => { peek = 0; place(); }, 2600);
     place();
-    if (still.matches) return;
-    fly(id, from).then(land);
+    if (still.matches) return invite();
+    fly(id, from).then(() => { land(); setTimeout(invite, 260); });
   }
 
   // الضغط المطوّل ليس نقرة: لا يضيف شيئًا
