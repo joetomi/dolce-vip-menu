@@ -4,7 +4,6 @@
   const EN = {
     /* الأعلى والملاحظة */
     'رمضان كريم': 'Ramadan Kareem',
-    'اختر أصنافك من المنيو، ثم أكمل الحجز من السلة': 'Choose your dishes, then complete your booking from the basket',
     'ملاحظة لضيوفنا': 'A note for our guests',
     'حرصًا على راحتكم وخصوصية أجواء المكان، نود إعلامكم بأن يُمنع اصطحاب الأطفال دون عمر 12 سنة': 'To keep the atmosphere calm and comfortable for everyone, we welcome guests aged 12 and over.',
     'كما نحيطكم علمًا بأن المطعم داخلي فقط ولا تتوفر طلبات خارجية': 'We are dine-in only. Takeaway and delivery are not available.',
@@ -158,21 +157,20 @@
     if (arabic.test(ar) && !el.closest('.lang')) pairs.push([text => el.setAttribute(name, text), ar, translate(ar)]);
   }
 
-  const buttons = [...document.querySelectorAll('.lang button')];
+  const button = document.querySelector('.lang'); // يعرض اللغة الأخرى
   function apply(lang) {
     const en = lang === 'en';
     root.lang = lang; root.dir = en ? 'ltr' : 'rtl';
     for (const [put, ar, text] of pairs) put(en ? text : ar);
-    for (const button of buttons) button.setAttribute('aria-pressed', String(button.lang === lang));
+    button.lang = en ? 'ar' : 'en'; button.textContent = en ? 'عربي' : 'EN'; button.setAttribute('aria-label', en ? 'العربية' : 'English');
   }
   window.dolceLang = { get en() { return root.lang === 'en'; }, t: (ar, en) => root.lang === 'en' ? en : ar, missing };
 
-  for (const button of buttons) button.addEventListener('click', () => {
-    if (button.lang === root.lang) return;
+  button.addEventListener('click', () => {
     apply(button.lang);
-    try { localStorage.setItem(KEY, button.lang); } catch { /* التخزين مغلق: الاختيار لهذه الزيارة */ }
+    try { localStorage.setItem(KEY, root.lang); } catch { /* التخزين مغلق: الاختيار لهذه الزيارة */ }
     const url = new URL(location.href);
-    if (url.searchParams.has('lang')) { url.searchParams.set('lang', button.lang); history.replaceState(history.state, '', url); }
+    if (url.searchParams.has('lang')) { url.searchParams.set('lang', root.lang); history.replaceState(history.state, '', url); }
     dispatchEvent(new Event('dolce:lang'));
   });
   apply(root.lang); // حددها السطر الأول في الصفحة، من الرابط ?lang=en أو من آخر اختيار
