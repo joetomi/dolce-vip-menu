@@ -74,32 +74,37 @@ img[src*="drinks-wordmark"] { filter: brightness(0) invert(88%) sepia(38%) satur
 @media (max-width: 820px) { .is-loading.is-near::after { top: 67px; } .glasses .is-loading.is-near::after { top: 104px; } }
 @media (prefers-reduced-motion: reduce) { .is-loading.is-near::after { animation: none; } }
 
-/* التقييم: بطاقة عاجية فاتحة مثل طبق تأكيد الإفراغ، والاختيار كحلي بخط ذهبي */
-.feedback-card { --ink: #18254c; --card: #f9f2e3; color-scheme: light; padding: 28px 24px 26px; border: 0; background: linear-gradient(#fcf7ec, #f5ebd6); box-shadow: 0 0 0 1px #e8cf9a, 0 16px 34px #00000059; }
-.feedback-badge { padding: 0; margin-bottom: 4px; background: none; color: #8a6420; letter-spacing: .12em; }
-.feedback-title { font: 700 26px/1.45 var(--book); }
-.feedback-desc, .feedback-success-desc { color: #535a70; }
-.survey-step-counter, .survey-back-btn { color: #7a5a1f; }
+/* التقييم: كحلي مثل بقية الصفحة، والخانات أفتح من البطاقة، والمختار ذهبي بخط كحلي */
+.feedback-card { padding: 28px 24px 26px; border: 1px solid #c9a55f80; background: linear-gradient(#1b2850, #141e40); box-shadow: 0 16px 34px #00000066; }
+.feedback-badge { padding: 0; margin-bottom: 4px; background: none; color: #dcbb74; letter-spacing: .12em; }
+.feedback-title { font: 700 26px/1.45 var(--book); color: #f6e6bd; }
+.feedback-desc, .feedback-success-desc { color: #d3cbb8; }
+.survey-step-counter, .survey-back-btn { color: #e8cf9a; }
 .survey-back-btn { min-height: 32px; }
-.survey-back-btn:hover { background: #ead9b1; }
-.survey-progress-bar { background: #e6d8b8; }
-.survey-progress-fill { background: #c9a55f; }
-.survey-dot { background: #e0cfa8; }
-.survey-dot.active, .survey-dot.completed { background: #b98a37; }
-.survey-question { font-size: 17.5px; font-weight: 700; }
-.survey-option, .feedback-card .form-input, .feedback-card .form-textarea { background: #fff; border: 1.5px solid #e2d3ae; }
-.survey-option { min-height: 54px; }
-.survey-option.selected { background: #18254c; border-color: #18254c; box-shadow: 0 6px 14px #18254c40; }
-.option-text { font-size: 16px; }
-.survey-option.selected .option-text { color: #f3dfae; }
-.survey-option:has(:focus-visible) { outline: 2px solid #b98a37; outline-offset: 2px; }
-.form-label .optional, .char-count { color: #6b6a68; }
-.feedback-card .form-input:focus, .feedback-card .form-textarea:focus { border-color: #b98a37; box-shadow: 0 0 0 3px #c9a55f40; }
-.feedback-card input::placeholder, .feedback-card textarea::placeholder { color: #7d7a72; }
-.feedback-card .submit-btn, .feedback-card .submit-btn:hover:not(:disabled) { background: #18254c; color: #f3dfae; box-shadow: 0 8px 18px #18254c40; }
-.feedback-card .submit-btn.is-loading::after { border-color: #f3dfae40; border-top-color: #f3dfae; }
-.feedback-alert--error { background: #fbe9e4; border-color: #e3b3a6; color: #8f2f1f; }
-.feedback-success-badge { background: #ead9b1; color: #6a4c16; }
-.feedback-success-title { font: 700 24px/1.4 var(--book); color: #18254c; }
-.feedback-card .secondary-btn, .feedback-card .secondary-btn:hover { background: #fff; border-color: #c9a55f; }
+.survey-back-btn:hover { background: none; }
+.survey-progress-bar { background: #3a4a7c; }
+.survey-progress-fill { background: #dcbb74; }
+.survey-dot { background: #53659c; border-color: #1a264d; }
+.survey-dot.active, .survey-dot.completed { background: #f0cd84; }
+.survey-question { font-size: 17.5px; font-weight: 700; color: #f6e6bd; }
+/* :hover مذكور لأن اللمس في الآيفون يتركه عالقًا على الخانة */
+.feedback-card .survey-option, .feedback-card .survey-option:hover { min-height: 54px; background: #2a3a6d; border: 1.5px solid #5063a0; transform: none; }
+.feedback-card .survey-option .option-text { font-size: 16px; color: #fbf1d8; }
+.feedback-card .survey-option.selected, .feedback-card .survey-option.selected:hover { background: #ecd5a0; border-color: #ecd5a0; box-shadow: 0 6px 16px #00000059; }
+.feedback-card .survey-option.selected .option-text { color: #14203f; font-weight: 700; }
+.radio-svg-unselected circle { fill: none; stroke: #d9c795; }
+.radio-svg-selected circle { fill: none; stroke: #14203f; }
+.radio-svg-selected circle + circle { fill: #14203f; stroke: none; }
+.survey-option:has(:focus-visible) { outline: 2px solid #f3e0b4; outline-offset: 2px; }
+.feedback-card .form-label { color: #f6e6bd; }
+.form-label .optional, .char-count { color: #c8bda4; }
+.feedback-card .form-input, .feedback-card .form-textarea { background: #0d1630; border: 1.5px solid #5063a0; color: #fbf1d8; }
+.feedback-card .form-input:focus, .feedback-card .form-textarea:focus { border-color: #dcbb74; box-shadow: 0 0 0 3px #dcbb7433; }
+.feedback-card input::placeholder, .feedback-card textarea::placeholder { color: #a59f8f; }
+.feedback-card .submit-btn, .feedback-card .submit-btn:hover:not(:disabled) { background: #ecd5a0; color: #14203f; }
+.feedback-card .submit-btn.is-loading::after { border-color: #14203f40; border-top-color: #14203f; }
+.feedback-alert--error { background: #3a2036; border-color: #a85f58; color: #ffc9bd; }
+.feedback-success-badge { background: #ecd5a0; color: #14203f; }
+.feedback-success-title { font: 700 24px/1.4 var(--book); color: #f6e6bd; }
+.feedback-card .secondary-btn, .feedback-card .secondary-btn:hover { background: #2a3a6d; border-color: #c9a55f; color: #fbf1d8; }
 @media (max-width: 480px) { .feedback-card { padding: 24px 18px 22px; } }
