@@ -1,6 +1,6 @@
 @font-face {
   font-family: 'Dolce IBM Plex';
-  src: url('/v3/ramadan-booking/ibm-plex-sans-arabic-400-arabic.woff2') format('woff2');
+  src: url('/v4/ramadan/ibm-plex-sans-arabic-400-arabic.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -8,7 +8,7 @@
 }
 @font-face {
   font-family: 'Dolce IBM Plex';
-  src: url('/v3/ramadan-booking/ibm-plex-sans-arabic-400-latin.woff2') format('woff2');
+  src: url('/v4/ramadan/ibm-plex-sans-arabic-400-latin.woff2') format('woff2');
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -16,7 +16,7 @@
 }
 @font-face {
   font-family: 'Dolce IBM Plex';
-  src: url('/v3/ramadan-booking/ibm-plex-sans-arabic-500-arabic.woff2') format('woff2');
+  src: url('/v4/ramadan/ibm-plex-sans-arabic-500-arabic.woff2') format('woff2');
   font-style: normal;
   font-weight: 500;
   font-display: swap;
@@ -24,7 +24,7 @@
 }
 @font-face {
   font-family: 'Dolce IBM Plex';
-  src: url('/v3/ramadan-booking/ibm-plex-sans-arabic-500-latin.woff2') format('woff2');
+  src: url('/v4/ramadan/ibm-plex-sans-arabic-500-latin.woff2') format('woff2');
   font-style: normal;
   font-weight: 500;
   font-display: swap;
@@ -32,7 +32,7 @@
 }
 @font-face {
   font-family: 'Dolce IBM Plex';
-  src: url('/v3/ramadan-booking/ibm-plex-sans-arabic-600-arabic.woff2') format('woff2');
+  src: url('/v4/ramadan/ibm-plex-sans-arabic-600-arabic.woff2') format('woff2');
   font-style: normal;
   font-weight: 600;
   font-display: swap;
@@ -40,7 +40,7 @@
 }
 @font-face {
   font-family: 'Dolce IBM Plex';
-  src: url('/v3/ramadan-booking/ibm-plex-sans-arabic-600-latin.woff2') format('woff2');
+  src: url('/v4/ramadan/ibm-plex-sans-arabic-600-latin.woff2') format('woff2');
   font-style: normal;
   font-weight: 600;
   font-display: swap;
@@ -48,7 +48,7 @@
 }
 @font-face {
   font-family: 'Dolce IBM Plex';
-  src: url('/v3/ramadan-booking/ibm-plex-sans-arabic-700-arabic.woff2') format('woff2');
+  src: url('/v4/ramadan/ibm-plex-sans-arabic-700-arabic.woff2') format('woff2');
   font-style: normal;
   font-weight: 700;
   font-display: swap;
@@ -56,7 +56,7 @@
 }
 @font-face {
   font-family: 'Dolce IBM Plex';
-  src: url('/v3/ramadan-booking/ibm-plex-sans-arabic-700-latin.woff2') format('woff2');
+  src: url('/v4/ramadan/ibm-plex-sans-arabic-700-latin.woff2') format('woff2');
   font-style: normal;
   font-weight: 700;
   font-display: swap;

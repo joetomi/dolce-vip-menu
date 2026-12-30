@@ -88,3 +88,4 @@ html.is-booking { overflow: hidden; scrollbar-gutter: stable; }
   .book .cart__body { padding-inline: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .book__step { animation: none; } .book .cart__sheet, .book.is-in .cart__sheet { transition-duration: .01s; } }
+.book__hint--wa { margin-top: 8px; color: #f0cd84; }

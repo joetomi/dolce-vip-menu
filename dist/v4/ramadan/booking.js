@@ -36,7 +36,7 @@ import { IFTAR, SOON } from './times.js';
     date: v => !v.date ? 'اختر اليوم' : v.date < today() ? 'هذا اليوم مضى، اختر يومًا قادمًا' : v.date > today(MAX_DAYS) ? 'اختر يومًا أقرب' : '',
     guests: v => Number.isInteger(v.guests) && v.guests >= 1 && v.guests <= MAX_GUESTS ? '' : 'اكتب عدد الضيوف',
     name: v => v.name.length >= 2 ? '' : 'اكتب اسمك',
-    phone: v => /^(09\d{8}|(\+|00)2189\d{8}|0[1-8]\d{7,8}|(\+|00)(?!218)[1-9]\d{7,13})$/.test(v.phone) ? '' : 'اكتب رقم هاتف صحيح، مثل 0912345678',
+    phone: v => /^(09\d{8}|(\+|00)2189\d{8}|0[1-8]\d{7,8}|(\+|00)(?!218)[1-9]\d{7,13})$/.test(v.phone) ? '' : 'اكتب رقم واتساب صحيح، مثل 0912345678',
     note: v => v.note.length <= 300 ? '' : 'اختصر الملاحظة قليلًا',
   };
   const steps = { 1: ['date', 'guests'], 2: ['name', 'phone', 'note'] };

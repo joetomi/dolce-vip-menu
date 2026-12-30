@@ -5,7 +5,7 @@
  */
 
 import { escapeHtml } from './feedback.js';
-import { IFTAR } from '../dist/v3/ramadan-booking/times.js'; // الوقت يحدده المطعم، ولا يؤخذ من الزبون
+import { IFTAR } from '../dist/v4/ramadan/times.js'; // الوقت يحدده المطعم، ولا يؤخذ من الزبون
 import { MENU } from './_ramadan-menu.js'; // الأسماء والأسعار من هنا، ولا تؤخذ من المتصفح
 
 const MAX_GUESTS = 99; // حد تقني لمنع القيم الخاطئة، وليس سعة المطعم
@@ -63,7 +63,7 @@ export function validate(body, now = Date.now()) {
 
   if (!Number.isInteger(guests) || guests < 1 || guests > MAX_GUESTS) return fail('guests', 'اكتب عدد الضيوف');
   if (name.length < 2 || name.length > 60) return fail('name', 'اكتب اسمك');
-  if (!PHONE.test(phone)) return fail('phone', 'اكتب رقم هاتف صحيح، مثل 0912345678');
+  if (!PHONE.test(phone)) return fail('phone', 'اكتب رقم واتساب صحيح، مثل 0912345678');
   if (note.length > 300) return fail('note', 'اختصر الملاحظة قليلًا');
   if (!/^[0-9a-f]{16}$/.test(id)) return fail('', 'تعذر قراءة الطلب. حدّث الصفحة وأعد المحاولة.');
 
@@ -92,7 +92,7 @@ export function buildMessage(b, now = Date.now()) {
     `<b>المجموع:</b> ${b.order.total} د.ل`,
     ``,
     `<b>الاسم:</b> ${escapeHtml(b.name)}`,
-    `<b>رقم الهاتف:</b> <code>${escapeHtml(b.phone)}</code>`,
+    `<b>رقم الواتساب:</b> <code>${escapeHtml(b.phone)}</code>`,
     `<b>ملاحظة:</b> ${b.note ? `"${escapeHtml(b.note)}"` : '<i>لا توجد</i>'}`,
     ``,
     `━━━━━━━━━━━━━━━━━━`,

@@ -150,6 +150,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // رمضان رابط واحد (نفس التحويل في vercel.json)
+  const moved = pathname.match(/^\/v3\/ramadan-(?:booking|menu)(\/.*)?$/);
+  if (moved) {
+    res.writeHead(307, { Location: `/v4/ramadan${moved[1] || ''}` });
+    res.end();
+    return;
+  }
+
   // مسار تقديم الملفات الثابتة من مجلد dist
   let relativePath = pathname === '/' ? 'index.html' : pathname.replace(/^\//, '');
   let filePath = path.normalize(path.join(DIST_DIR, relativePath));

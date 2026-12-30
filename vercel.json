@@ -2,5 +2,11 @@
   "version": 2,
   "buildCommand": null,
   "outputDirectory": "dist",
-  "framework": null
+  "framework": null,
+  "redirects": [
+    { "source": "/v3/ramadan-booking", "destination": "/v4/ramadan", "permanent": false },
+    { "source": "/v3/ramadan-booking/:path*", "destination": "/v4/ramadan/:path*", "permanent": false },
+    { "source": "/v3/ramadan-menu", "destination": "/v4/ramadan", "permanent": false },
+    { "source": "/v3/ramadan-menu/:path*", "destination": "/v4/ramadan/:path*", "permanent": false }
+  ]
 }
