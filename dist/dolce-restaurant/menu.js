@@ -28,7 +28,8 @@
     back.hidden = at() < 12; on.hidden = at() > rest() - 12;
     strip.classList.toggle('has-back', !back.hidden); strip.classList.toggle('has-on', !on.hidden);
   }
-  const slide = way => strip.scrollBy({ left: way * strip.clientWidth * .75, behavior: glide() });
+  const side = () => document.documentElement.dir === 'rtl' ? 1 : -1; // الشريط يمشي يسارًا بالعربي ويمينًا بالإنجليزي
+  const slide = way => strip.scrollBy({ left: way * side() * strip.clientWidth * .75, behavior: glide() });
   on.addEventListener('click', () => slide(-1));
   back.addEventListener('click', () => slide(1));
   strip.addEventListener('scroll', arrows, { passive: true });
@@ -40,7 +41,7 @@
     hinted = true;
     setTimeout(() => {
       if (touched || !open) return;
-      const way = at() < rest() - 70 ? -1 : 1;
+      const way = (at() < rest() - 70 ? -1 : 1) * side();
       strip.scrollBy({ left: way * 64, behavior: 'smooth' });
       setTimeout(() => { if (!touched) strip.scrollBy({ left: way * -64, behavior: 'smooth' }); }, 620);
     }, 650);
@@ -209,8 +210,8 @@
   document.fonts?.ready.then(arrows);
 
   /* ---- البحث بالعربي أو الإنجليزي في كل الأقسام ---- */
-  const plain = s => s.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ق(?=مبري)/g, 'ج').trim();
-  const index = sheets.map(el => ({ el, groups: groupsOf(el).map(g => ({ el: g, name: plain(g.dataset.chip), items: [...g.querySelectorAll('[data-item]')].map(i => ({ el: i, text: plain(`${i.dataset.name} ${i.dataset.sub} ${i.querySelector('.plate__desc')?.textContent || ''}`) })) })) }));
+  const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0653-\u0655]/g, '').replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ق(?=مبري)/g, 'ج').trim();
+  const index = sheets.map(el => ({ el, groups: groupsOf(el).map(g => ({ el: g, name: plain(g.dataset.find), items: [...g.querySelectorAll('[data-item]')].map(i => ({ el: i, text: plain(i.dataset.find) })) })) }));
   function filter(words) {
     let any = false;
     for (const sheet of index) {
