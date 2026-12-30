@@ -31,7 +31,7 @@ img[src*="drinks-wordmark"] { filter: brightness(0) invert(88%) sepia(38%) satur
 /* الفوانيس */
 .lantern { position: absolute; top: -44px; width: 64px; overflow: visible; pointer-events: none; }
 .lantern--a { right: 13%; width: 74px; }
-.lantern--b { left: 13%; top: -84px; }
+.lang-hang .lantern { position: static; display: block; margin: -5px auto 0; }
 .lantern__cord, .lantern__line { fill: none; stroke: var(--gold); stroke-width: 1.300; stroke-linejoin: round; }
 .lantern__body { fill: var(--gold); }
 .lantern__glass { fill: #f0b95033; }
@@ -56,7 +56,7 @@ img[src*="drinks-wordmark"] { filter: brightness(0) invert(88%) sepia(38%) satur
 @media (max-width: 820px) {
   .lantern { top: -30px; width: 46px; }
   .lantern--a { right: 2%; width: 54px; }
-  .lantern--b { left: 3%; top: -62px; }
+
 }
 @media (prefers-reduced-motion: reduce) { .lantern__flame { animation: none; } }
 
@@ -64,3 +64,12 @@ img[src*="drinks-wordmark"] { filter: brightness(0) invert(88%) sepia(38%) satur
 .feedback-badge, .survey-option.selected { color: #f0cd84; }
 .survey-dot { background: #34426c; }
 .feedback-card input::placeholder, .feedback-card textarea::placeholder { color: #9a937f; }
+
+/* دائرة التحميل مكان الصحن حتى تصل صورته */
+.is-loading img { opacity: 0; }
+.is-loading.is-near::after { content: ''; position: absolute; top: 90px; left: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 2px solid #f3e0b426; border-top-color: #e8c983; border-radius: 50%; animation: turn 1.3s linear infinite, ring-in .3s .2s ease-out backwards; pointer-events: none; }
+@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes ring-in { from { opacity: 0; } }
+.glasses .is-loading.is-near::after { top: 120px; }
+@media (max-width: 820px) { .is-loading.is-near::after { top: 67px; } .glasses .is-loading.is-near::after { top: 104px; } }
+@media (prefers-reduced-motion: reduce) { .is-loading.is-near::after { animation: none; } }
