@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import feedbackHandler from './api/feedback.js';
+import bookingHandler from './api/booking.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,6 +45,9 @@ function loadEnv() {
 }
 
 loadEnv();
+
+// بوت الحجوزات: ملف محلي منفصل لا يُرفع
+try { process.loadEnvFile(path.join(__dirname, '.env.booking')); } catch { /* غير موجود: الحجز يرد بأنه غير متاح */ }
 
 const PORT = Number(process.env.PORT) || 8080;
 const DIST_DIR = path.join(__dirname, 'dist');
@@ -128,6 +132,19 @@ const server = http.createServer(async (req, res) => {
       await feedbackHandler(req, res);
     } catch (err) {
       console.error('Server error on /api/feedback:', err);
+      res.status(500).json({ ok: false, error: 'حدث خطأ أثناء معالجة الطلب' });
+    }
+    return;
+  }
+
+  // مسار الـ API: /api/booking
+  if (pathname === '/api/booking') {
+    enhanceResponse(res);
+    try {
+      req.body = await parseJsonBody(req);
+      await bookingHandler(req, res);
+    } catch (err) {
+      console.error('Server error on /api/booking:', err);
       res.status(500).json({ ok: false, error: 'حدث خطأ أثناء معالجة الطلب' });
     }
     return;
