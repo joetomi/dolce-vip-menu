@@ -1,8 +1,8 @@
 // حجز بالأصناف: يبدأ من السلة، ثم يجمع الموعد وبيانات الزبون في خطوتين ويرسله إلى /api/booking الذي يوصله إلى تيليجرام
-import { IFTAR, SOON } from './times.js';
+import { IFTAR, SOON, SOON_EN } from './times.js';
 (() => {
   const book = document.querySelector('.book'), root = document.documentElement;
-  const $ = s => book.querySelector(s);
+  const $ = s => book.querySelector(s), t = dolceLang.t;
   const form = $('.book__form'), field = name => form.elements[name];
   const send = $('.book__send'), alertBox = $('.book__alert');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,9 +12,9 @@ import { IFTAR, SOON } from './times.js';
   /* ---- الصياغة ---- */
   const digits = text => String(text).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6f0);
   const today = (days = 0) => new Date(Date.now() + OFFSET + days * 864e5).toISOString().slice(0, 10);
-  const dayText = (date, options) => new Date(`${date}T00:00:00Z`).toLocaleDateString('ar-LY', { timeZone: 'UTC', numberingSystem: 'latn', ...options });
+  const dayText = (date, options) => new Date(`${date}T00:00:00Z`).toLocaleDateString(t('ar-LY', 'en-GB'), { timeZone: 'UTC', numberingSystem: 'latn', ...options });
   const longDay = date => `${dayText(date, { weekday: 'long' })} ${dayText(date, { day: 'numeric', month: 'long' })}`;
-  const people = n => n === 1 ? 'ضيف واحد' : n === 2 ? 'ضيفان' : n <= 10 ? `${n} ضيوف` : `${n} ضيفًا`;
+  const people = n => dolceLang.en ? `${n} ${n === 1 ? 'guest' : 'guests'}` : n === 1 ? 'ضيف واحد' : n === 2 ? 'ضيفان' : n <= 10 ? `${n} ضيوف` : `${n} ضيفًا`;
   const phoneText = value => digits(value).replace(/[\s().-]/g, '');
 
   const read = () => ({
@@ -22,22 +22,21 @@ import { IFTAR, SOON } from './times.js';
     guests: Number(digits(field('guests').value).trim() || NaN),
     name: field('name').value.replace(/\s+/g, ' ').trim(), phone: phoneText(field('phone').value), note: field('note').value.trim(),
   });
-  const recap = v => ['إفطار', longDay(v.date), IFTAR, people(v.guests)].filter(Boolean).join('، ');
-
-  $('.book__time').textContent = IFTAR || SOON;
+  const iftar = () => t(IFTAR, IFTAR.replace('مساءً', 'PM').replace('صباحًا', 'AM'));
+  const recap = v => [t('إفطار', 'Iftar'), longDay(v.date), iftar(), people(v.guests)].filter(Boolean).join(t('، ', ', '));
 
   // الأصناف من السلة: الإضافة على الحلو لا تُحسب صنفًا
   const basket = window.dolceCart, order = () => basket.items().filter(([key]) => !key.includes('+')).length;
-  const dishes = n => n === 1 ? 'صنف واحد' : n === 2 ? 'صنفان' : n <= 10 ? `${n} أصناف` : `${n} صنفًا`;
-  const orderText = () => `طلبك: ${dishes(order())}، ${basket.total()} د.ل`;
+  const dishes = n => dolceLang.en ? `${n} ${n === 1 ? 'item' : 'items'}` : n === 1 ? 'صنف واحد' : n === 2 ? 'صنفان' : n <= 10 ? `${n} أصناف` : `${n} صنفًا`;
+  const orderText = () => t(`طلبك: ${dishes(order())}، ${basket.total()} د.ل`, `Your order: ${dishes(order())}, ${basket.total()}\u00a0LYD`);
 
   /* ---- التحقق (والخادم يعيد نفس التحقق) ---- */
   const rules = {
-    date: v => !v.date ? 'اختر اليوم' : v.date < today() ? 'هذا اليوم مضى، اختر يومًا قادمًا' : v.date > today(MAX_DAYS) ? 'اختر يومًا أقرب' : '',
-    guests: v => Number.isInteger(v.guests) && v.guests >= 1 && v.guests <= MAX_GUESTS ? '' : 'اكتب عدد الضيوف',
-    name: v => v.name.length >= 2 ? '' : 'اكتب اسمك',
-    phone: v => /^(09\d{8}|(\+|00)2189\d{8}|0[1-8]\d{7,8}|(\+|00)(?!218)[1-9]\d{7,13})$/.test(v.phone) ? '' : 'اكتب رقم واتساب صحيح، مثل 0912345678',
-    note: v => v.note.length <= 300 ? '' : 'اختصر الملاحظة قليلًا',
+    date: v => !v.date ? t('اختر اليوم', 'Choose a date') : v.date < today() ? t('هذا اليوم مضى، اختر يومًا قادمًا', 'That date has passed. Choose an upcoming date') : v.date > today(MAX_DAYS) ? t('اختر يومًا أقرب', 'Choose an earlier date') : '',
+    guests: v => Number.isInteger(v.guests) && v.guests >= 1 && v.guests <= MAX_GUESTS ? '' : t('اكتب عدد الضيوف', 'Enter the number of guests'),
+    name: v => v.name.length >= 2 ? '' : t('اكتب اسمك', 'Enter your name'),
+    phone: v => /^(09\d{8}|(\+|00)2189\d{8}|0[1-8]\d{7,8}|(\+|00)(?!218)[1-9]\d{7,13})$/.test(v.phone) ? '' : t('اكتب رقم واتساب صحيح، مثل 0912345678', 'Enter a valid WhatsApp number, e.g. 0912345678'),
+    note: v => v.note.length <= 300 ? '' : t('اختصر الملاحظة قليلًا', 'Please shorten your note'),
   };
   const steps = { 1: ['date', 'guests'], 2: ['name', 'phone', 'note'] };
   function mark(name, message) {
@@ -63,13 +62,14 @@ import { IFTAR, SOON } from './times.js';
   }
   function paint() {
     const v = read(), put = (name, text, empty) => { form.querySelector(`[data-field=${name}] .book__value`).textContent = text || empty; };
-    put('date', v.date && longDay(v.date), 'اختر اليوم');
-    $('.book__order p').textContent = order() ? orderText() : 'السلة فارغة';
+    put('date', v.date && longDay(v.date), t('اختر اليوم', 'Choose a date'));
+    $('.book__order p').textContent = order() ? orderText() : t('السلة فارغة', 'Your basket is empty');
+    $('.book__time').textContent = iftar() || t(SOON, SOON_EN);
     for (const button of form.querySelectorAll('[data-guests]')) { const next = (v.guests || 0) + Number(button.dataset.guests); button.disabled = next < 1 || next > MAX_GUESTS; }
   }
   function limits() { field('date').min = today(); field('date').max = today(MAX_DAYS); }
   function reset() {
-    form.reset(); id = ''; done = false; alertBox.textContent = ''; send.textContent = 'إرسال طلب الحجز';
+    form.reset(); id = ''; done = false; alertBox.textContent = ''; send.textContent = t('إرسال طلب الحجز', 'Send booking request');
     for (const name of Object.keys(rules)) mark(name, '');
     paint(); show(1, false);
   }
@@ -95,25 +95,30 @@ import { IFTAR, SOON } from './times.js';
   $('.book__edit').addEventListener('click', () => { if (!sending) show(1); });
 
   /* ---- الإرسال ---- */
+  // أخطاء الخادم تصل بالعربية، وهذه مقابلاتها
+  const refused = (status, name, values) => rules[name] ? rules[name](values) || 'Please check this field'
+    : status === 503 ? 'Online booking isn’t available right now, and your request was not sent.'
+    : status === 502 ? 'We couldn’t confirm that your request reached the restaurant. Please send it again.'
+    : status === 400 ? 'We couldn’t read your order. Check your basket, refresh the page and try again.' : '';
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (sending || done) return;
     if (!$('[data-step="1"]').hidden) return next();
     if (!steps[1].every(name => !rules[name](read()))) { show(1, false); check(1); return; } // مضى اليوم والنموذج مفتوح
     if (!check(2)) return;
-    if (!order()) { alertBox.textContent = 'السلة فارغة. اختر أصنافك أولًا.'; return; }
+    if (!order()) { alertBox.textContent = t('السلة فارغة. اختر أصنافك أولًا.', 'Your basket is empty. Choose your dishes first.'); return; }
     const values = read();
     // نفس الرقم عند إعادة المحاولة، فلا يتكرر الطلب
     id ||= Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
-    sending = true; send.disabled = true; send.textContent = 'جارٍ الإرسال'; alertBox.textContent = '';
+    sending = true; send.disabled = true; send.textContent = t('جارٍ الإرسال', 'Sending'); alertBox.textContent = '';
     for (const el of form.querySelectorAll('[data-step="2"] input, [data-step="2"] textarea')) el.readOnly = true;
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 20000);
-    let data = {}, sent = false, problem = 'لم يصل الطلب إلى المطعم. تأكد من الإنترنت ثم أعد الإرسال.';
+    let data = {}, sent = false, problem = t('لم يصل الطلب إلى المطعم. تأكد من الإنترنت ثم أعد الإرسال.', 'Your request didn’t reach the restaurant. Check your internet connection and try again.');
     try {
       const response = await fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...values, items: basket.items() }), signal: stop.signal });
       data = await response.json().catch(() => ({}));
       sent = response.ok && data.ok === true;
-      if (!sent) problem = data.error || 'تعذر إرسال الطلب الآن. أعد المحاولة بعد قليل.';
+      if (!sent) problem = t(data.error, refused(response.status, data.field, values)) || t('تعذر إرسال الطلب الآن. أعد المحاولة بعد قليل.', 'We couldn’t send your request. Please try again shortly.');
     } catch { /* انقطع الاتصال: تبقى رسالة الإنترنت */ }
     clearTimeout(timer);
     sending = false; send.disabled = false;
@@ -128,7 +133,7 @@ import { IFTAR, SOON } from './times.js';
       $('.book__preview').hidden = !data.preview;
       return show(3, book.open);
     }
-    send.textContent = 'إعادة الإرسال';
+    send.textContent = t('إعادة الإرسال', 'Send again');
     if (rules[data.field]) { // رفض الخادم خانة محددة
       const step = steps[1].includes(data.field) ? 1 : 2;
       show(step, false); mark(data.field, problem); field(data.field).focus();
@@ -212,5 +217,7 @@ import { IFTAR, SOON } from './times.js';
     reveal();
   } else if (history.state?.booking) history.replaceState(null, '');
 
+  // اللغة تتغير والنموذج مغلق: تُمسح رسائل اللغة السابقة
+  addEventListener('dolce:lang', () => { for (const name of Object.keys(rules)) mark(name, ''); alertBox.textContent = ''; paint(); });
   paint();
 })();

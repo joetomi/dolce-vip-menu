@@ -1,0 +1,18 @@
+/* زر اللغة: ترتيبه ثابت في اللغتين، فلا يتحرك تحت الإصبع */
+.lang { position: relative; z-index: 1; display: flex; width: fit-content; margin: 0 auto 18px; padding: 3px; border: 1px solid #c9a55f66; border-radius: 25px; background: #111b36; }
+.lang button { min-width: 82px; min-height: 42px; padding: 0 16px; border: 0; border-radius: 21px; background: none; color: var(--soft); font: 500 15px/1 var(--text); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background-color .2s, color .2s; }
+.lang button[aria-pressed=true] { background: var(--ink); color: #0d1630; font-weight: 600; cursor: default; }
+.lang button:focus-visible { outline: 2px solid #f3e0b4; outline-offset: 2px; }
+
+/* الإنجليزية من اليسار إلى اليمين. الصور والفوانيس تبقى كما هي */
+[dir=ltr] .list__en { display: none; }
+[dir=ltr] .step { flex-direction: row-reverse; } /* − ثم العدد ثم + */
+[dir=ltr] .cart__total { white-space: nowrap; }
+[dir=ltr] .glasses figure:only-child figcaption { max-width: none; }
+[dir=ltr] .survey-back-btn svg { transform: scaleX(-1); }
+[dir=ltr] .char-count { text-align: right; }
+[dir=ltr] .book__field input[dir=ltr] { text-align: left; }
+[dir=ltr] .nudge { left: auto; right: calc(50px + env(safe-area-inset-right)); padding: 0 48px 0 22px; border-radius: 24px 0 0 24px; clip-path: inset(-20px 0 -20px 100%); transform: translateX(14px); }
+[dir=ltr] .nudge.is-out { clip-path: inset(-20px 0 -20px -20px); transform: none; }
+[dir=ltr] .plate h4, [dir=ltr] .plate__desc { text-wrap: balance; }
+@media (prefers-reduced-motion: reduce) { .lang button { transition: none; } }

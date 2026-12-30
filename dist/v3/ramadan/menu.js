@@ -72,6 +72,7 @@
     document.documentElement.style.setProperty('--bar', `${bar.offsetHeight}px`);
     moveLine();
   }).observe(bar);
+  addEventListener('dolce:lang', () => { section = null; chips.scrollLeft = 0; release(); }); // أسماء الأقسام بلغة الصفحة
   document.fonts?.ready.then(moveLine);
   follow();
 })();

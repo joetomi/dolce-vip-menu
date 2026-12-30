@@ -20,6 +20,7 @@
     const successCard = document.getElementById('feedback-success-state');
     const resetBtn = document.getElementById('reset-feedback-btn');
 
+    const t = dolceLang.t;
     const totalSteps = 5;
     let currentStep = 1;
     let isTransitioning = false;
@@ -65,9 +66,9 @@
 
       if (stepCounter) {
         if (step < totalSteps) {
-          stepCounter.textContent = `السؤال ${step} من ${totalSteps}`;
+          stepCounter.textContent = t(`السؤال ${step} من ${totalSteps}`, `Question ${step} of ${totalSteps}`);
         } else {
-          stepCounter.textContent = `الخطوة 5 من 5 (تفاصيل إضافية)`;
+          stepCounter.textContent = t('الخطوة 5 من 5 (تفاصيل إضافية)', 'Step 5 of 5 (your details)');
         }
       }
 
@@ -164,7 +165,7 @@
 
       const comment = commentInput ? commentInput.value.trim() : '';
       if (comment.length > 500) {
-        showError('الملاحظات يجب ألا تتجاوز 500 حرف.');
+        showError(t('الملاحظات يجب ألا تتجاوز 500 حرف.', 'Comments must be 500 characters or fewer.'));
         return;
       }
 
@@ -208,11 +209,11 @@
             successCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         } else {
-          showError(data.error || 'تعذر إرسال التقييم حاليًا، يرجى المحاولة بعد قليل.');
+          showError(t(data.error, '') || t('تعذر إرسال التقييم حاليًا، يرجى المحاولة بعد قليل.', 'We couldn’t send your feedback right now. Please try again shortly.'));
         }
       } catch (err) {
         console.error('Fetch error:', err);
-        showError('تعذر الاتصال بالسيرفر. يرجى التأكد من اتصالك بالإنترنت والمحاولة مجددًا.');
+        showError(t('تعذر الاتصال بالسيرفر. يرجى التأكد من اتصالك بالإنترنت والمحاولة مجددًا.', 'We couldn’t connect. Check your internet connection and try again.'));
       } finally {
         submitBtn.disabled = false;
         submitBtn.classList.remove('is-loading');
@@ -254,6 +255,7 @@
 
     // الحالة الابتدائية: النقطة الأولى فقط مضيئة وبداية الخط عند 0%
     updateProgress(1);
+    addEventListener('dolce:lang', () => { hideAlert(); updateProgress(currentStep); });
   }
 
   if (document.readyState === 'loading') {
