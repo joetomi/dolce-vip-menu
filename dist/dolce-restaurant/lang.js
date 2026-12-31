@@ -582,7 +582,7 @@
     "نوتيلا و موز": "Nutella & Banana",
     "اوريو": "Oreo",
     "ميلكي": "Milky",
-    "مانجن، فراولة، توت": "Mango, strawberry and berries",
+    "مانجو، فراولة، توت": "Mango, strawberry and berries",
     "سنكرز": "Snickers",
     "فانيليا": "Vanilla",
     "سيريلاك": "Cerelac",
