@@ -32,21 +32,24 @@
 (() => {
   const imgs = [...document.querySelectorAll('.chef__photo img, .tile img, .plate__photo img')], waiting = new Set(imgs), active = new Set(), resting = new Set(), tries = new Map();
   const box = img => img.closest('.chef__photo, .tile, .plate__photo');
-  let free = false, last = Date.now();
+  let free = false, last = Date.now(), room = 4; // عدد الصور معًا: يزيد مع النت السريع وينقص مع الضعيف
+  const began = new Map();
   const seen = img => { const b = img.getBoundingClientRect(); return b.height && b.bottom > 0 && b.top < innerHeight; };
-  function done(img) { waiting.delete(img); active.delete(img); resting.delete(img); last = Date.now(); box(img).classList.add('is-in'); next(); }
+  function done(img) {
+    if (began.has(img)) { room = Date.now() - began.get(img) < 900 ? Math.min(16, room + 1) : Math.max(4, room - 2); began.delete(img); }
+    waiting.delete(img); active.delete(img); resting.delete(img); last = Date.now(); box(img).classList.add('is-in'); next(); }
   function fail(img) {
     const n = (tries.get(img) || 0) + 1;
-    tries.set(img, n); active.delete(img); resting.add(img);
+    tries.set(img, n); active.delete(img); began.delete(img); room = 4; resting.add(img);
     if (n < 6) setTimeout(() => { if (waiting.has(img)) { resting.delete(img); img.src = img.src; } }, 1500 * 2 ** n);
     next();
   }
   function next() {
-    if (!free || active.size > 3) return;
+    if (!free || active.size >= room) return;
     const left = [...waiting].filter(img => !active.has(img) && !resting.has(img));
     if (left.some(seen) && Date.now() - last < 8000) return; // الشبكة للصور الظاهرة وحدها
     left.sort((a, b) => Boolean(b.offsetParent) - Boolean(a.offsetParent)); // القسم المفتوح قبل غيره
-    for (const img of left.slice(0, 4 - active.size)) { active.add(img); img.fetchPriority = seen(img) ? 'high' : 'low'; img.loading = 'eager'; }
+    for (const img of left.slice(0, room - active.size)) { active.add(img); began.set(img, Date.now()); img.fetchPriority = seen(img) ? 'high' : 'low'; img.loading = 'eager'; }
   }
   for (const img of imgs) {
     img.addEventListener('load', () => done(img));
