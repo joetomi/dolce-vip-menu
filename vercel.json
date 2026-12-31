@@ -10,5 +10,10 @@
     { "source": "/v3/ramadan-menu/:path*", "destination": "/v3/ramadan/:path*", "permanent": false },
     { "source": "/v4/ramadan", "destination": "/v3/ramadan", "permanent": false },
     { "source": "/v4/ramadan/:path*", "destination": "/v3/ramadan/:path*", "permanent": false }
+  ],
+  "headers": [
+    { "source": "/dolce-restaurant/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=31536000" }] },
+    { "source": "/dolce-restaurant/art/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=31536000" }] },
+    { "source": "/dolce-restaurant/(.*).woff2", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=31536000" }] }
   ]
 }

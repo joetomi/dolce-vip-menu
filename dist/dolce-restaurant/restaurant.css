@@ -190,3 +190,13 @@ html.is-held { overflow: hidden; scrollbar-gutter: stable; }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .28s; animation-timing-function: ease-in-out; }
 .ghost { position: fixed; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+
+/* ---- مكان الصورة حتى تصل: صحن عليه الشعار، داخل الملف نفسه بلا تحميل إضافي ---- */
+:root { --plate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 460'%3E%3Cg fill='none' stroke='%23b9a37f'%3E%3Ccircle cx='280' cy='230' r='172' fill='%23fffdf8' stroke-width='3'/%3E%3Ccircle cx='280' cy='230' r='160' stroke-width='1.5' opacity='.6'/%3E%3Ccircle cx='280' cy='230' r='118' fill='%23f8f2e6' stroke-width='2' opacity='.9'/%3E%3C/g%3E%3Cg fill='%238a7352' fill-rule='evenodd' transform='translate(178 128) scale(.222)'%3E%3Cpath d='M70 386h66c54 0 79 29 79 77s-25 77-79 77H70v-5h18V391H70zM114 391v144h20c41 0 54-25 54-72s-13-72-54-72zM316 382c43 0 72 36 72 81s-29 81-72 81-72-36-72-81 29-81 72-81zm0 5c-32 0-44 30-44 76s12 76 44 76 44-30 44-76-12-76-44-76zM413 386h69v5h-24v144h27c30 0 45-15 51-39h5l-3 44H413v-5h18V391h-18zM684 388v39h-5c-8-25-26-39-47-39-30 0-43 27-43 75s13 75 43 75c23 0 42-14 49-40h5v42h-4l-9-8c-11 8-24 12-40 12-43 0-73-34-73-81s30-81 73-81c16 0 29 5 39 14l9-8zM718 386h124v36h-4c-6-22-18-31-43-31h-33v66c23 0 33-7 37-25h5v58h-5c-4-20-14-28-37-28v73h38c30 0 40-15 44-39h5l-3 44H718v-5h18V391h-18z'/%3E%3C/g%3E%3C/svg%3E"); }
+:is(.plate__photo, .chef__photo):not(.is-in) { background: var(--paper) var(--plate) center / contain no-repeat; }
+.tile:not(.is-in) { background: var(--plate) center 30% / auto 92% no-repeat, linear-gradient(#f7f0e3, #e6d9c3); }
+.plate--art .plate__photo:not(.is-in)::before { display: none; }
+:is(.plate__photo, .chef__photo, .tile) img { transition: transform .35s cubic-bezier(.22, 1, .36, 1), opacity .25s ease-out; }
+.js :is(.plate__photo, .chef__photo, .tile):not(.is-in) img { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { :is(.plate__photo, .chef__photo):not(.is-in) { animation: plate-wait 1.8s ease-in-out infinite; } }
+@keyframes plate-wait { 50% { opacity: .62; } }
